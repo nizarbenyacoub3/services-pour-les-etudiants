@@ -40,22 +40,53 @@ cd services-pour-les-etudiants
 cp .env.example .env
 # puis renseigner les identifiants de la base de données
 
-# 3. Créer la base de données (script SQL à venir)
+# 3. Créer la base de données et les données de test
+mysql -u root -p < sql/schema.sql
+mysql -u root -p services_etudiants < sql/seed.sql
 
-# 4. Lancer le serveur de développement
-php -S localhost:8000
+# 4. (Optionnel) Installer les dépendances / l'autoloader Composer
+composer install
+
+# 5. Lancer le serveur de développement (le dossier public/ est la racine web)
+php -S localhost:8000 -t public
 ```
+
+L'application est alors accessible sur http://localhost:8000
 
 ## Structure du projet
 
 ```
 .
-├── README.md
+├── config/
+│   ├── config.php          # Chargement du .env + helper config()
+│   └── database.php        # Connexion PDO (fonction db())
+├── public/                 # SEUL dossier exposé par le serveur web
+│   ├── index.php           # Point d'entrée unique
+│   └── assets/
+│       ├── css/            # Feuilles de style
+│       ├── js/             # Scripts JavaScript
+│       └── img/            # Images
+├── src/                    # Code applicatif (namespace App\)
+│   ├── Controller/         # Contrôleurs
+│   ├── Model/              # Entités / modèles
+│   ├── Repository/         # Accès aux données
+│   └── Service/            # Logique métier
+├── sql/
+│   ├── schema.sql          # Création de la base et des tables
+│   └── seed.sql            # Données de test
+├── uploads/                # Fichiers envoyés par les utilisateurs (ignoré par Git)
+├── .env.example            # Modèle de configuration (à copier en .env)
 ├── .gitignore
-├── .env.example
-├── index.php
-└── docs/            # Documentation du projet (à venir)
+├── composer.json           # Autoload PSR-4 : App\ -> src/
+└── README.md
 ```
+
+### Rôle de chaque dossier
+
+- **`public/`** : racine web. Aucun code métier ici, uniquement le front controller et les assets.
+- **`config/`** : configuration de l'application et connexion à la base de données.
+- **`src/`** : tout le code PHP de l'application, organisé en couches (MVC).
+- **`sql/`** : scripts de création et de peuplement de la base, versionnés avec le code.
 
 ## Organisation du travail (Git)
 
