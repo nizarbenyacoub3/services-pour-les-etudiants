@@ -1,45 +1,99 @@
-:root {
-    --bg: #f4f6fb;
-    --surface: #ffffff;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --primary: #2563eb;
-}
-
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
+/* Style commun - Services pour les etudiants */
 
 body {
-    margin: 0;
-    min-height: 100vh;
+    background-color: #f4f6f9;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: var(--bg);
-    color: var(--text);
+    flex-direction: column;
+    min-height: 100vh;
+    color: #212529;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 15px;
 }
 
-.welcome {
-    background: var(--surface);
-    padding: 2.5rem 3rem;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(31, 41, 55, .12);
-    text-align: center;
-    max-width: 520px;
+.navbar {
+    background-color: #1f3a5f;
 }
 
-.welcome h1 {
-    margin: 0 0 .75rem;
-    font-size: 1.6rem;
-    color: var(--primary);
+.navbar-brand {
+    font-weight: 600;
+    letter-spacing: .2px;
 }
 
-.welcome p {
-    margin: 0;
-    color: var(--muted);
-    line-height: 1.5;
+.jumbotron {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 2rem 2.2rem;
+}
+
+.jumbotron h1 {
+    color: #1f3a5f;
+    font-size: 2rem;
+}
+
+.jumbotron .lead {
+    color: #555e68;
+    font-size: 1.05rem;
+}
+
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+}
+
+.card-header {
+    background-color: #eef2f7;
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+}
+
+.card-title {
+    font-size: 1.05rem;
+    color: #1f3a5f;
+}
+
+.btn-primary {
+    background-color: #1f3a5f;
+    border-color: #1f3a5f;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #17304f;
+    border-color: #17304f;
+}
+
+.btn-outline-primary {
+    color: #1f3a5f;
+    border-color: #1f3a5f;
+}
+
+.btn-outline-primary:hover {
+    background-color: #1f3a5f;
+    border-color: #1f3a5f;
+}
+
+.champs-type {
+    border-top: 1px dashed #ced4da;
+    margin-top: 1rem;
+    padding-top: .5rem;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+footer {
+    background-color: #ffffff;
+    flex-shrink: 0;
+    border-top: 1px solid #dee2e6;
+    color: #6c757d;
+    font-size: .875rem;
+    margin-top: 3rem;
+    padding: 1rem 0;
+}
+
+.alert {
+    border-radius: 4px;
 }
