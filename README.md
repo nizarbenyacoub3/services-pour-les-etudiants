@@ -48,20 +48,45 @@ mysql -u root -p services_etudiants < sql/seed.sql
 composer install
 
 # 5. Lancer le serveur de développement (le dossier public/ est la racine web)
-php -S localhost:8000 -t public
+php -S localhost:8000 -t public public/router.php
 ```
 
 L'application est alors accessible sur http://localhost:8000
+
+## Comptes de démonstration
+
+| Rôle | Identifiants |
+| --- | --- |
+| Administrateur | `admin` / `admin123` |
+| Étudiant (test) | `youssef.elamrani@etu.uae.ac.ma` / Apogée `19004567` / CIN `AB123456` |
+
+Les autres étudiants de test sont dans `sql/seed.sql` (domaine `@etu.uae.ac.ma`).
+
+## Parcours public implémenté
+
+| URL | Description |
+| --- | --- |
+| `/` | Accueil : demande, suivi, réclamation |
+| `/demande` | Formulaire d'identification (email, Apogée, CIN) |
+| `/demande/document` | Choix du type de document et champs complémentaires |
+| `/demande/succes` | Confirmation et numéro de suivi `DEM-AAAAMMJJ-NNNNN` |
+| `/suivi`, `/reclamation` | Pages prévues pour les prochaines fonctionnalités |
+
+Les champs complémentaires par type de document sont définis dans
+`config/documents.php` (point P-02 à confirmer avec l'administration).
 
 ## Structure du projet
 
 ```
 .
 ├── config/
+│   ├── bootstrap.php       # Autoload, session et helpers (view, flash, csrf)
 │   ├── config.php          # Chargement du .env + helper config()
-│   └── database.php        # Connexion PDO (fonction db())
+│   ├── database.php        # Connexion PDO (fonction db())
+│   └── documents.php       # Champs complémentaires par type de document
 ├── public/                 # SEUL dossier exposé par le serveur web
-│   ├── index.php           # Point d'entrée unique
+│   ├── index.php           # Point d'entrée unique (routes)
+│   ├── router.php          # Routeur du serveur PHP intégré
 │   └── assets/
 │       ├── css/            # Feuilles de style
 │       ├── js/             # Scripts JavaScript
@@ -71,6 +96,7 @@ L'application est alors accessible sur http://localhost:8000
 │   ├── Model/              # Entités / modèles
 │   ├── Repository/         # Accès aux données
 │   └── Service/            # Logique métier
+├── views/                  # Gabarits PHP (layout + pages)
 ├── sql/
 │   ├── schema.sql          # Création de la base et des tables
 │   └── seed.sql            # Données de test
