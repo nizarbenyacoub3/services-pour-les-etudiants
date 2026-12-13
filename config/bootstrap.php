@@ -52,14 +52,31 @@ function e(mixed $valeur): string
     return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
 }
 
+
 /**
  * Redirection HTTP puis arret du script.
  */
 function redirect(string $chemin): void
 {
-    header('Location: ' . $chemin);
+    $basePath = str_replace(
+        '\\',
+        '/',
+        dirname($_SERVER['SCRIPT_NAME'] ?? '')
+    );
+
+    $basePath = rtrim($basePath, '/');
+
+    if ($basePath === '/' || $basePath === '.') {
+        $basePath = '';
+    }
+
+    // Construire l'URL en conservant le chemin du projet.
+    $url = $basePath . '/' . ltrim($chemin, '/');
+
+    header('Location: ' . $url);
     exit;
 }
+
 
 /**
  * Enregistre un message flash pour la prochaine page.
@@ -155,3 +172,20 @@ function view(string $template, array $donnees = []): void
     require dirname(__DIR__) . '/views/' . $template . '.php';
     require dirname(__DIR__) . '/views/partials/footer.php';
 }
+
+/**
+ * Affiche une page de l'espace administrateur
+ * avec sa propre mise en page.
+ */
+function admin_view(string $template, array $donnees = []): void
+{
+    $pageTitle = $donnees['pageTitle'] ?? 'Administration';
+
+    extract($donnees, EXTR_SKIP);
+
+    require __DIR__ . '/../views/admin/partials/header.php';
+    require __DIR__ . '/../views/admin/partials/sidebar.php';
+    require __DIR__ . '/../views/admin/' . $template . '.php';
+    require __DIR__ . '/../views/admin/partials/footer.php';
+}
+
