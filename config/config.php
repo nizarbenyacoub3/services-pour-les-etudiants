@@ -52,6 +52,19 @@ function config(string $key, mixed $default = null): mixed
                 'username' => $_ENV['DB_USERNAME'] ?? 'root',
                 'password' => $_ENV['DB_PASSWORD'] ?? '',
             ],
+            'mail' => [
+                // log : les emails sont ecrits dans storage/mails (developpement).
+                // smtp : envoi reel via le serveur SMTP configure ci-dessous.
+                'driver'       => $_ENV['MAIL_DRIVER'] ?? 'log',
+                'host'         => $_ENV['MAIL_HOST'] ?? '127.0.0.1',
+                'port'         => (int) ($_ENV['MAIL_PORT'] ?? 587),
+                'username'     => $_ENV['MAIL_USERNAME'] ?? '',
+                'password'     => $_ENV['MAIL_PASSWORD'] ?? '',
+                'encryption'   => strtolower($_ENV['MAIL_ENCRYPTION'] ?? 'tls'),
+                'from_address' => $_ENV['MAIL_FROM_ADDRESS'] ?? 'no-reply@uae.ac.ma',
+                'from_name'    => $_ENV['MAIL_FROM_NAME'] ?? 'Service de scolarité',
+                'timeout'      => (int) ($_ENV['MAIL_TIMEOUT'] ?? 15),
+            ],
         ];
     }
 

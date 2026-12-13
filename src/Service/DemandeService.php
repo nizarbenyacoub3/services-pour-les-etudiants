@@ -202,7 +202,7 @@ class DemandeService
     {
         $numeroSuivi = $this->genererNumeroSuivi();
 
-        $this->demandes->creer(
+        $demandeId = $this->demandes->creer(
             [
                 'etudiant_id'      => $etudiantId,
                 'type_document_id' => (int) $type['id'],
@@ -210,6 +210,10 @@ class DemandeService
             ],
             $informations
         );
+
+        // Email de confirmation avec le numero de suivi (EF-12, RG-10).
+        // Un echec d'envoi est journalise mais n'annule pas la demande (ENF-08).
+        (new NotificationService())->confirmationSoumission($demandeId);
 
         return $numeroSuivi;
     }
