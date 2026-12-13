@@ -70,10 +70,45 @@ Les autres étudiants de test sont dans `sql/seed.sql` (domaine `@etu.uae.ac.ma`
 | `/demande` | Formulaire d'identification (email, Apogée, CIN) |
 | `/demande/document` | Choix du type de document et champs complémentaires |
 | `/demande/succes` | Confirmation et numéro de suivi `DEM-AAAAMMJJ-NNNNN` |
-| `/suivi`, `/reclamation` | Pages prévues pour les prochaines fonctionnalités |
+| `/suivi` | Suivi d'une demande par numéro de suivi + email (statut, motif si refus) |
+| `/reclamation` | Dépôt d'une réclamation (email, n° de suivi facultatif, motif, description) |
+| `/reclamation/succes` | Confirmation et référence `REC-AAAAMMJJ-NNNNN` |
 
 Les champs complémentaires par type de document sont définis dans
 `config/documents.php` (point P-02 à confirmer avec l'administration).
+
+## Administration : réclamations
+
+| URL | Description |
+| --- | --- |
+| `/admin/reclamations` | Liste des réclamations, filtre par statut |
+| `/admin/reclamations/detail?id=N` | Détail, dossier associé, prise en charge et réponse |
+
+Cycle de vie : « En attente » → **Prendre en charge** → « En cours » → **Envoyer la réponse**
+→ « Traitée ». La réponse (une seule par réclamation) est envoyée par email à l'étudiant.
+
+Ces pages exigent un administrateur connecté : la connexion (E5) doit enregistrer
+`$_SESSION['admin'] = ['id' => ..., 'nom' => ...]`. Sans session, redirection vers `/admin/login`.
+
+## Notifications email
+
+Les emails sont envoyés par `App\Service\NotificationService` et tracés dans la table
+`notification` (statut `ENVOYE` ou `ECHEC` + message d'erreur). Un échec d'envoi
+n'annule jamais la décision (ENF-08).
+
+| Email | Déclenché par |
+| --- | --- |
+| Confirmation de soumission (numéro + lien de suivi) | automatiquement à l'enregistrement d'une demande |
+| Acceptation (document en pièce jointe s'il est téléversé) | `(new NotificationService())->acceptation($demandeId)` |
+| Refus avec motif | `(new NotificationService())->refus($demandeId)` |
+| Réponse à une réclamation | automatiquement à l'envoi de la réponse |
+
+Configuration dans `.env` :
+
+- `MAIL_DRIVER=log` (par défaut) : aucun envoi réel, chaque email est écrit dans `storage/mails/*.eml`
+  (s'ouvre avec Outlook / Thunderbird).
+- `MAIL_DRIVER=smtp` : envoi réel via `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` (`tls`, `ssl` ou `none`),
+  `MAIL_USERNAME`, `MAIL_PASSWORD`. Pour Gmail : `smtp.gmail.com`, port 587, `tls` et un mot de passe d'application.
 
 ## Structure du projet
 

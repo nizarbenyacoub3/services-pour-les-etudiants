@@ -4,22 +4,15 @@ declare(strict_types=1);
 namespace App\Controller;
 
 /**
- * Pages publiques.
+ * Pages publiques statiques.
+ *
+ * Le suivi et les reclamations ont leurs propres controleurs
+ * (SuiviController, ReclamationController).
  */
 class PageController
 {
     public function accueil(): void
     {
         view('home', ['pageTitle' => 'Accueil']);
-    }
-
-    public function suivi(): void
-    {
-        view('pages/suivi', ['pageTitle' => 'Suivi de demande']);
-    }
-
-    public function reclamation(): void
-    {
-        view('pages/reclamation', ['pageTitle' => 'Réclamation']);
     }
 }
