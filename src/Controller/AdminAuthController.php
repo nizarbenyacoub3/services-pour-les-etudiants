@@ -28,7 +28,7 @@ class AdminAuthController
     public function formulaire(): void
     {
         if ($this->auth->adminConnecte() !== null) {
-            redirect('/admin/reclamations');
+            redirect('/admin/dashboard');
         }
 
         view('admin/login', [
@@ -63,7 +63,7 @@ class AdminAuthController
         $this->auth->connecter($resultat['admin']);
 
         flash('success', 'Bienvenue ' . $resultat['admin']['nom'] . '.');
-        redirect('/admin/reclamations');
+        redirect('/admin/dashboard');
     }
 
     /**
@@ -86,6 +86,6 @@ class AdminAuthController
      */
     public function accueil(): void
     {
-        redirect($this->auth->adminConnecte() !== null ? '/admin/reclamations' : '/admin/login');
+        redirect($this->auth->adminConnecte() !== null ? '/admin/dashboard' : '/admin/login');
     }
 }
