@@ -150,4 +150,49 @@ class DemandeRepository
 
         return $document ?: null;
     }
+
+    /**
+     * Retourne le nombre de demandes pour chaque statut.
+     */
+    public function compterParStatut(): array
+    {
+        $requete = $this->pdo->query(
+            'SELECT statut, COUNT(*) AS total
+             FROM demande
+             GROUP BY statut'
+        );
+
+        $resultats = [
+            'EN_ATTENTE' => 0,
+            'ACCEPTEE' => 0,
+            'REFUSEE' => 0,
+        ];
+
+        foreach ($requete->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+            $resultats[$ligne['statut']] = (int) $ligne['total'];
+        }
+
+        return $resultats;
+    }
+
+    /**
+     * Retourne le nombre de demandes par type de document.
+     */
+    public function compterParTypeDocument(): array
+    {
+        $requete = $this->pdo->query(
+            'SELECT
+                t.id,
+                t.libelle,
+                COUNT(d.id) AS total
+             FROM type_document t
+             LEFT JOIN demande d
+                ON d.type_document_id = t.id
+             GROUP BY t.id, t.libelle
+             ORDER BY total DESC, t.libelle ASC'
+        );
+
+        return $requete->fetchAll(PDO::FETCH_ASSOC);
+    }
+
 }

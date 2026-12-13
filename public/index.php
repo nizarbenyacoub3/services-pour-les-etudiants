@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controller\AdminAuthController;
 use App\Controller\AdminReclamationController;
+use App\Controller\AdminDashboardController;
 use App\Controller\DemandeController;
 use App\Controller\PageController;
 use App\Controller\ReclamationController;
@@ -17,12 +18,26 @@ use App\Controller\SuiviController;
 
 require dirname(__DIR__) . '/config/bootstrap.php';
 
+
 $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$uri = rtrim((string) $uri, '/');
+$uri = (string) $uri;
+
+// Déterminer le chemin de base du projet.
+$basePath = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+$basePath = rtrim($basePath, '/');
+
+// Retirer le chemin du projet pour retrouver la route.
+if ($basePath !== '' && $basePath !== '/' && strpos($uri, $basePath) === 0) {
+    $uri = substr($uri, strlen($basePath));
+}
+
+// Normaliser l'URL.
+$uri = rtrim($uri, '/');
 
 if ($uri === '') {
     $uri = '/';
 }
+
 
 $methode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -40,6 +55,7 @@ $routes = [
 
         '/admin'      => [AdminAuthController::class, 'accueil'],
         '/admin/login' => [AdminAuthController::class, 'formulaire'],
+        '/admin/dashboard' => [AdminDashboardController::class, 'index'],
 
         '/admin/reclamations'        => [AdminReclamationController::class, 'liste'],
         '/admin/reclamations/detail' => [AdminReclamationController::class, 'detail'],

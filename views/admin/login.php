@@ -18,7 +18,7 @@ $bloque = $bloque ?? false;
                     </div>
                 <?php endif; ?>
 
-                <form method="post" action="/admin/login" novalidate>
+                <form method="post" action="<?= e(rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/admin/login') ?>" novalidate>
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                     <div class="form-group">
@@ -65,7 +65,7 @@ $bloque = $bloque ?? false;
                     Compte de démonstration : <code>admin</code> / <code>admin123</code>
                 </p>
                 <p class="small text-muted mb-0">
-                    Accès étudiant : <a href="/">retour à l'accueil</a>
+                    Accès étudiant : <a href="<?= e(rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/') ?>">retour à l'accueil</a>
                 </p>
             </div>
         </div>
