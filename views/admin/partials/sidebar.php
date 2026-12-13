@@ -54,6 +54,18 @@ $url = static function (string $path) use ($basePath): string {
             <span>Tableau de bord</span>
         </a>
 
+        <a href="<?= e($url('/admin/demandes')) ?>"
+            class="sidebar-link <?= strpos((string) $cheminActuel, $url('/admin/demandes')) === 0 ? 'active' : '' ?>">
+            <i class="fas fa-file-alt"></i>
+            <span>Demandes</span>
+        </a>
+
+        <a href="<?= e($url('/admin/historique')) ?>"
+            class="sidebar-link <?= $cheminActuel === $url('/admin/historique') ? 'active' : '' ?>">
+            <i class="fas fa-history"></i>
+            <span>Historique</span>
+        </a>
+
         <a href="<?= e($url('/admin/reclamations')) ?>"
             class="sidebar-link <?= $cheminActuel === $url('/admin/reclamations') ? 'active' : '' ?>">
             <i class="fas fa-exclamation-circle"></i>

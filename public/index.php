@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 use App\Controller\AdminAuthController;
+use App\Controller\AdminDemandeController;
+use App\Controller\AdminHistoriqueController;
 use App\Controller\AdminReclamationController;
 use App\Controller\AdminDashboardController;
 use App\Controller\DemandeController;
@@ -57,6 +59,11 @@ $routes = [
         '/admin/login' => [AdminAuthController::class, 'formulaire'],
         '/admin/dashboard' => [AdminDashboardController::class, 'index'],
 
+        '/admin/demandes'         => [AdminDemandeController::class, 'liste'],
+        '/admin/demandes/detail'  => [AdminDemandeController::class, 'detail'],
+        '/admin/demandes/document' => [AdminDemandeController::class, 'document'],
+        '/admin/historique'       => [AdminHistoriqueController::class, 'index'],
+
         '/admin/reclamations'        => [AdminReclamationController::class, 'liste'],
         '/admin/reclamations/detail' => [AdminReclamationController::class, 'detail'],
     ],
@@ -68,6 +75,10 @@ $routes = [
 
         '/admin/login'  => [AdminAuthController::class, 'connexion'],
         '/admin/logout' => [AdminAuthController::class, 'deconnexion'],
+
+        '/admin/demandes/televerser' => [AdminDemandeController::class, 'televerser'],
+        '/admin/demandes/accepter'   => [AdminDemandeController::class, 'accepter'],
+        '/admin/demandes/refuser'    => [AdminDemandeController::class, 'refuser'],
 
         '/admin/reclamations/prendre-en-charge' => [AdminReclamationController::class, 'prendreEnCharge'],
         '/admin/reclamations/repondre'          => [AdminReclamationController::class, 'repondre'],
