@@ -87,8 +87,39 @@ Les champs complémentaires par type de document sont définis dans
 Cycle de vie : « En attente » → **Prendre en charge** → « En cours » → **Envoyer la réponse**
 → « Traitée ». La réponse (une seule par réclamation) est envoyée par email à l'étudiant.
 
-Ces pages exigent un administrateur connecté : la connexion (E5) doit enregistrer
-`$_SESSION['admin'] = ['id' => ..., 'nom' => ...]`. Sans session, redirection vers `/admin/login`.
+Ces pages exigent un administrateur connecté (voir la section **Authentification** ci-dessous).
+Sans session, toute URL `/admin/...` redirige vers `/admin/login` (EF-25, RG-17).
+
+## Authentification de l'administration (E5)
+
+| URL | Méthode | Description |
+| --- | --- | --- |
+| `/admin/login` | GET | Formulaire de connexion (identifiant + mot de passe) |
+| `/admin/login` | POST | Vérification des identifiants (EF-24) |
+| `/admin/logout` | POST | Déconnexion (CSRF obligatoire) |
+| `/admin` | GET | Redirige vers le tableau de bord ou le login |
+
+Sécurité mise en place :
+
+- **E5-1** — mot de passe stocké uniquement en hash (`password_hash`) et vérifié par
+  `password_verify` (ENF-02, RG-18). Le hash est rehaché automatiquement si l'algorithme
+  par défaut change.
+- **E5-2** — page de connexion Bootstrap avec jeton CSRF et message d'erreur générique
+  (aucune indication sur le champ fautif).
+- **E5-3** — session `$_SESSION['admin']` + `session_regenerate_id(true)` à la connexion
+  (protection contre la fixation de session). Toutes les routes `/admin/...` vérifient
+  la session côté serveur.
+- **E5-4** — déconnexion par formulaire POST (CSRF) et **blocage temporaire** du couple
+  login + adresse IP après **5 échecs en 15 minutes** (table `tentative_connexion`).
+  Les tentatives de plus de 7 jours sont purgées automatiquement.
+
+Créer ou réinitialiser un compte administrateur sans passer par l'interface :
+
+```bash
+php tools/creer-admin.php <login> "<Nom affiché>" <mot_de_passe>
+# exemple
+php tools/creer-admin.php scolarite "Service de scolarité" MonMotDePasse2026!
+```
 
 ## Notifications email
 
@@ -132,6 +163,8 @@ Configuration dans `.env` :
 │   ├── Repository/         # Accès aux données
 │   └── Service/            # Logique métier
 ├── views/                  # Gabarits PHP (layout + pages)
+├── tools/
+│   └── creer-admin.php     # Création / réinitialisation d'un compte admin (E5-1)
 ├── sql/
 │   ├── schema.sql          # Création de la base et des tables
 │   └── seed.sql            # Données de test
