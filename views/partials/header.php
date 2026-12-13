@@ -36,6 +36,27 @@ $uriCourante = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
                 <li class="nav-item<?= $uriCourante === '/reclamation' ? ' active' : '' ?>">
                     <a class="nav-link" href="/reclamation">Réclamation</a>
                 </li>
+                <?php $adminSession = $_SESSION['admin'] ?? null; ?>
+                <?php if (is_array($adminSession) && !empty($adminSession['id'])): ?>
+                    <li class="nav-item<?= strpos((string) $uriCourante, '/admin') === 0 ? ' active' : '' ?>">
+                        <a class="nav-link" href="/admin/reclamations">Administration</a>
+                    </li>
+                    <li class="nav-item d-flex align-items-center">
+                        <span class="navbar-text text-white-50 small mr-2 d-none d-lg-inline">
+                            <?= e((string) $adminSession['nom']) ?>
+                        </span>
+                        <form method="post" action="/admin/logout" class="my-1">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <button type="submit" class="btn btn-sm btn-outline-light" title="Se déconnecter">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </form>
+                    </li>
+                <?php else: ?>
+                    <li class="nav-item<?= strpos((string) $uriCourante, '/admin') === 0 ? ' active' : '' ?>">
+                        <a class="nav-link" href="/admin/login">Connexion</a>
+                    </li>
+                <?php endif; ?>
             </ul>
         </div>
     </div>
