@@ -1,8 +1,11 @@
 <?php
 declare(strict_types=1);
 
+use App\Controller\AdminReclamationController;
 use App\Controller\DemandeController;
 use App\Controller\PageController;
+use App\Controller\ReclamationController;
+use App\Controller\SuiviController;
 
 /**
  * Point d'entree unique de l'application.
@@ -29,12 +32,22 @@ $routes = [
         '/demande/document' => [DemandeController::class, 'document'],
         '/demande/succes'   => [DemandeController::class, 'succes'],
         '/demande/annuler'  => [DemandeController::class, 'annuler'],
-        '/suivi'            => [PageController::class, 'suivi'],
-        '/reclamation'      => [PageController::class, 'reclamation'],
+        '/suivi'            => [SuiviController::class, 'formulaire'],
+
+        '/reclamation'        => [ReclamationController::class, 'formulaire'],
+        '/reclamation/succes' => [ReclamationController::class, 'succes'],
+
+        '/admin/reclamations'        => [AdminReclamationController::class, 'liste'],
+        '/admin/reclamations/detail' => [AdminReclamationController::class, 'detail'],
     ],
     'POST' => [
         '/demande/verifier'    => [DemandeController::class, 'verifier'],
         '/demande/enregistrer' => [DemandeController::class, 'enregistrer'],
+        '/suivi'               => [SuiviController::class, 'rechercher'],
+        '/reclamation'         => [ReclamationController::class, 'enregistrer'],
+
+        '/admin/reclamations/prendre-en-charge' => [AdminReclamationController::class, 'prendreEnCharge'],
+        '/admin/reclamations/repondre'          => [AdminReclamationController::class, 'repondre'],
     ],
 ];
 

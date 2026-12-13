@@ -90,4 +90,64 @@ class DemandeRepository
 
         return $demande ?: null;
     }
+
+    /**
+     * Suivi public : la demande n'est renvoyee que si le numero de suivi ET l'email
+     * institutionnel correspondent au meme dossier (EF-13, EF-14, RG-11).
+     */
+    public function trouverPourSuivi(string $numeroSuivi, string $email): ?array
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT d.id, d.etudiant_id, d.numero_suivi, d.date_soumission, d.statut,
+                    d.motif_refus, d.date_traitement, t.libelle AS type_document
+             FROM demande d
+             INNER JOIN etudiant e ON e.id = d.etudiant_id
+             INNER JOIN type_document t ON t.id = d.type_document_id
+             WHERE d.numero_suivi = :numero_suivi AND e.email = :email
+             LIMIT 1'
+        );
+        $requete->execute(['numero_suivi' => $numeroSuivi, 'email' => $email]);
+
+        $demande = $requete->fetch();
+
+        return $demande ?: null;
+    }
+
+    /**
+     * Demande avec l'etudiant et le type de document (utilise pour les emails).
+     */
+    public function trouverAvecEtudiant(int $id): ?array
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT d.id, d.numero_suivi, d.date_soumission, d.statut, d.motif_refus,
+                    d.date_traitement, t.libelle AS type_document,
+                    e.email, e.nom, e.prenom
+             FROM demande d
+             INNER JOIN etudiant e ON e.id = d.etudiant_id
+             INNER JOIN type_document t ON t.id = d.type_document_id
+             WHERE d.id = :id
+             LIMIT 1'
+        );
+        $requete->execute(['id' => $id]);
+
+        $demande = $requete->fetch();
+
+        return $demande ?: null;
+    }
+
+    /**
+     * Document televerse pour une demande acceptee (EF-32), ou null.
+     */
+    public function documentDeLaDemande(int $demandeId): ?array
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT id, nom_fichier, chemin_stockage, type_mime, taille
+             FROM document WHERE demande_id = :demande_id LIMIT 1'
+        );
+        $requete->execute(['demande_id' => $demandeId]);
+
+        $document = $requete->fetch();
+
+        return $document ?: null;
+    }
 }

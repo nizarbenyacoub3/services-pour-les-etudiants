@@ -42,6 +42,18 @@ class EtudiantRepository
         return $etudiant ?: null;
     }
 
+    public function trouverParEmail(string $email): ?array
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT id, email, nom, prenom FROM etudiant WHERE email = :email LIMIT 1'
+        );
+        $requete->execute(['email' => $email]);
+
+        $etudiant = $requete->fetch();
+
+        return $etudiant ?: null;
+    }
+
     public function trouverParId(int $id): ?array
     {
         $requete = $this->pdo->prepare(
