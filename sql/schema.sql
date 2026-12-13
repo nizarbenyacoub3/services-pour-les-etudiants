@@ -225,3 +225,18 @@ CREATE TABLE journal_action (
         FOREIGN KEY (administrateur_id) REFERENCES administrateur (id)
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Tentatives de connexion administrateur (E5-4, RG-18)
+-- Sert a bloquer temporairement un couple login + adresse IP apres
+-- plusieurs echecs successifs.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tentative_connexion (
+    id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    login           VARCHAR(50) NOT NULL,
+    adresse_ip      VARCHAR(45) NOT NULL,
+    succes          TINYINT(1)  NOT NULL DEFAULT 0,
+    date_tentative  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_tentative_login_ip_date (login, adresse_ip, date_tentative)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

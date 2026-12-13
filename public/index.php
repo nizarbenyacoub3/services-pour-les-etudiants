@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Controller\AdminAuthController;
 use App\Controller\AdminReclamationController;
 use App\Controller\DemandeController;
 use App\Controller\PageController;
@@ -37,6 +38,9 @@ $routes = [
         '/reclamation'        => [ReclamationController::class, 'formulaire'],
         '/reclamation/succes' => [ReclamationController::class, 'succes'],
 
+        '/admin'      => [AdminAuthController::class, 'accueil'],
+        '/admin/login' => [AdminAuthController::class, 'formulaire'],
+
         '/admin/reclamations'        => [AdminReclamationController::class, 'liste'],
         '/admin/reclamations/detail' => [AdminReclamationController::class, 'detail'],
     ],
@@ -45,6 +49,9 @@ $routes = [
         '/demande/enregistrer' => [DemandeController::class, 'enregistrer'],
         '/suivi'               => [SuiviController::class, 'rechercher'],
         '/reclamation'         => [ReclamationController::class, 'enregistrer'],
+
+        '/admin/login'  => [AdminAuthController::class, 'connexion'],
+        '/admin/logout' => [AdminAuthController::class, 'deconnexion'],
 
         '/admin/reclamations/prendre-en-charge' => [AdminReclamationController::class, 'prendreEnCharge'],
         '/admin/reclamations/repondre'          => [AdminReclamationController::class, 'repondre'],
