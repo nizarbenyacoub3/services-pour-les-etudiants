@@ -54,26 +54,33 @@ function e(mixed $valeur): string
 
 
 /**
+ * Chemin de base de l'application (sous-dossier du projet), sans slash final.
+ *
+ * Exemple : "/services-pour-les-etudiants/public" si le projet est dans un
+ * sous-dossier de htdocs, ou "" s'il est servi a la racine du serveur.
+ */
+function base_path(): string
+{
+    $basePath = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+    $basePath = rtrim($basePath, '/');
+
+    return ($basePath === '/' || $basePath === '.') ? '' : $basePath;
+}
+
+/**
+ * Construit une URL vers l'application en conservant le chemin du projet.
+ */
+function url(string $chemin = '/'): string
+{
+    return base_path() . '/' . ltrim($chemin, '/');
+}
+
+/**
  * Redirection HTTP puis arret du script.
  */
 function redirect(string $chemin): void
 {
-    $basePath = str_replace(
-        '\\',
-        '/',
-        dirname($_SERVER['SCRIPT_NAME'] ?? '')
-    );
-
-    $basePath = rtrim($basePath, '/');
-
-    if ($basePath === '/' || $basePath === '.') {
-        $basePath = '';
-    }
-
-    // Construire l'URL en conservant le chemin du projet.
-    $url = $basePath . '/' . ltrim($chemin, '/');
-
-    header('Location: ' . $url);
+    header('Location: ' . url($chemin));
     exit;
 }
 
