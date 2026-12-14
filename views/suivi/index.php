@@ -20,14 +20,15 @@ $classesStatut = [
                     <div class="form-group">
                         <label for="numero_suivi">Numéro de suivi</label>
                         <input type="text" class="form-control" id="numero_suivi" name="numero_suivi"
-                               value="<?= e(old('numero_suivi')) ?>" placeholder="DEM-20261213-01234"
+                               value="<?= e(old('numero_suivi', $numeroLien ?? '')) ?>" placeholder="DEM-20261213-01234"
                                maxlength="18" required>
                     </div>
 
                     <div class="form-group">
                         <label for="email">Adresse email universitaire</label>
                         <input type="email" class="form-control" id="email" name="email"
-                               value="<?= e(old('email')) ?>" placeholder="prenom.nom@etu.uae.ac.ma" required>
+                               value="<?= e(old('email')) ?>" placeholder="prenom.nom@etu.uae.ac.ma" required
+                               <?= !empty($numeroLien) && old('numero_suivi') === '' ? 'autofocus' : '' ?>>
                     </div>
 
                     <button type="submit" class="btn btn-primary">Consulter</button>

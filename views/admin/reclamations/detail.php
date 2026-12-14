@@ -89,22 +89,54 @@ $statutsDemande = [
     </div>
 </div>
 
+<?php
+$iconesHistorique = [
+    'depot'   => ['fa-user', 'secondary'],
+    'action'  => ['fa-user-check', 'info'],
+    'reponse' => ['fa-reply', 'primary'],
+    'email'   => ['fa-envelope', 'success'],
+];
+$etatsEmail = [
+    'ENVOYE'     => ['envoyé', 'success'],
+    'ECHEC'      => ['échec d\'envoi', 'danger'],
+    'EN_ATTENTE' => ['en attente', 'warning'],
+];
+?>
+<div class="card mb-3">
+    <div class="card-header">Historique des échanges</div>
+    <div class="card-body">
+        <ul class="historique-echanges list-unstyled mb-0">
+            <?php foreach ($historique as $evenement): ?>
+                <?php [$icone, $couleur] = $iconesHistorique[$evenement['type']] ?? ['fa-circle', 'secondary']; ?>
+                <li class="historique-item">
+                    <span class="historique-icone text-<?= e($couleur) ?>"><i class="fas <?= e($icone) ?>"></i></span>
+                    <div class="historique-contenu">
+                        <div>
+                            <strong><?= e($evenement['titre']) ?></strong>
+                            <?php if ($evenement['etat'] !== null): ?>
+                                <?php [$libelleEtat, $classeEtat] = $etatsEmail[$evenement['etat']] ?? [$evenement['etat'], 'secondary']; ?>
+                                <span class="badge badge-<?= e($classeEtat) ?>"><?= e($libelleEtat) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="small text-muted">
+                            <?= e(date('d/m/Y à H:i', strtotime($evenement['date']))) ?>
+                            &middot; <?= e($evenement['auteur']) ?>
+                        </div>
+                        <?php if (!empty($evenement['contenu'])): ?>
+                            <div class="border rounded p-2 mt-2 bg-light<?= $evenement['etat'] === 'ECHEC' ? ' small text-danger' : '' ?>">
+                                <?= nl2br(e($evenement['contenu'])) ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header">Traitement</div>
     <div class="card-body">
-        <?php foreach ($reponses as $reponse): ?>
-            <div class="border rounded p-3 mb-3">
-                <div class="small text-muted mb-2">
-                    Réponse de <?= e($reponse['administrateur']) ?>
-                    le <?= e(date('d/m/Y à H:i', strtotime($reponse['date_reponse']))) ?>
-                    &middot;
-                    <?= (int) $reponse['envoye_par_email'] === 1
-                        ? '<span class="text-success">envoyée par email</span>'
-                        : '<span class="text-danger">email non envoyé</span>' ?>
-                </div>
-                <?= nl2br(e($reponse['contenu'])) ?>
-            </div>
-        <?php endforeach; ?>
 
         <?php if ($reclamation['statut'] === 'EN_ATTENTE'): ?>
             <p>Prenez en charge cette réclamation avant de rédiger une réponse.</p>
@@ -130,8 +162,12 @@ $statutsDemande = [
 
                 <button type="submit" class="btn btn-primary">Envoyer la réponse</button>
             </form>
-        <?php elseif ($reponses === []): ?>
-            <p class="text-muted mb-0">Réclamation traitée.</p>
+        <?php else: ?>
+            <p class="text-muted mb-0">
+                Réclamation traitée<?= !empty($reclamation['date_traitement'])
+                    ? ' le ' . e(date('d/m/Y à H:i', strtotime($reclamation['date_traitement'])))
+                    : '' ?>. La réponse figure dans l'historique ci-dessus.
+            </p>
         <?php endif; ?>
     </div>
 </div>

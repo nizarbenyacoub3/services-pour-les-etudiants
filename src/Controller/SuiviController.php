@@ -25,9 +25,17 @@ class SuiviController
         $resultat = $_SESSION['suivi_resultat'] ?? null;
         unset($_SESSION['suivi_resultat']);
 
+        // Lien recu par email : /suivi?numero=DEM-... pre-remplit le numero (E10-2).
+        $numeroLien = strtoupper(trim((string) ($_GET['numero'] ?? '')));
+
+        if (!preg_match('/^DEM-[0-9]{8}-[0-9]{5}$/', $numeroLien)) {
+            $numeroLien = '';
+        }
+
         view('suivi/index', [
-            'pageTitle' => 'Suivi de demande',
-            'resultat'  => $resultat,
+            'pageTitle'  => 'Suivi de demande',
+            'resultat'   => $resultat,
+            'numeroLien' => $numeroLien,
         ]);
 
         oublier_old();

@@ -5,6 +5,7 @@ namespace App\Service;
 
 use App\Repository\DemandeRepository;
 use App\Repository\EtudiantRepository;
+use App\Repository\NotificationRepository;
 use App\Repository\ReclamationRepository;
 use RuntimeException;
 
@@ -35,17 +36,20 @@ class ReclamationService
     private EtudiantRepository $etudiants;
     private DemandeRepository $demandes;
     private ?NotificationService $notifications;
+    private ?NotificationRepository $notificationsRepo;
 
     public function __construct(
         ?ReclamationRepository $reclamations = null,
         ?EtudiantRepository $etudiants = null,
         ?DemandeRepository $demandes = null,
-        ?NotificationService $notifications = null
+        ?NotificationService $notifications = null,
+        ?NotificationRepository $notificationsRepo = null
     ) {
         $this->reclamations = $reclamations ?? new ReclamationRepository();
         $this->etudiants = $etudiants ?? new EtudiantRepository();
         $this->demandes = $demandes ?? new DemandeRepository();
         $this->notifications = $notifications;
+        $this->notificationsRepo = $notificationsRepo;
     }
 
     /**
@@ -173,6 +177,75 @@ class ReclamationService
     public function reponses(int $id): array
     {
         return $this->reclamations->reponses($id);
+    }
+
+    /**
+     * Historique complet des echanges d'une reclamation, du plus ancien au plus
+     * recent (E9-4, EF-45) : depot par l'etudiant, actions de l'administration,
+     * reponse et emails envoyes (ou en echec).
+     *
+     * @return array<int, array{date: string, type: string, titre: string, auteur: string, contenu: ?string, etat: ?string}>
+     */
+    public function historique(array $reclamation): array
+    {
+        $id = (int) $reclamation['id'];
+        $evenements = [];
+
+        $evenements[] = [
+            'date'    => $reclamation['date_depot'],
+            'type'    => 'depot',
+            'titre'   => 'Réclamation déposée',
+            'auteur'  => trim($reclamation['prenom'] . ' ' . $reclamation['nom']),
+            'contenu' => $reclamation['description'],
+            'etat'    => null,
+        ];
+
+        foreach ($this->reclamations->journal($id) as $action) {
+            if ($action['action'] === 'REPONSE_RECLAMATION') {
+                continue; // la reponse elle-meme est affichee avec son contenu ci-dessous
+            }
+
+            $evenements[] = [
+                'date'    => $action['date_action'],
+                'type'    => 'action',
+                'titre'   => $action['action'] === 'PRISE_EN_CHARGE_RECLAMATION'
+                    ? 'Prise en charge (statut « En cours »)'
+                    : $action['action'],
+                'auteur'  => $action['administrateur'],
+                'contenu' => $action['details'] ?: null,
+                'etat'    => null,
+            ];
+        }
+
+        foreach ($this->reclamations->reponses($id) as $reponse) {
+            $evenements[] = [
+                'date'    => $reponse['date_reponse'],
+                'type'    => 'reponse',
+                'titre'   => 'Réponse de l\'administration (statut « Traitée »)',
+                'auteur'  => $reponse['administrateur'],
+                'contenu' => $reponse['contenu'],
+                'etat'    => null,
+            ];
+        }
+
+        $notifications = $this->notificationsRepo ?? new NotificationRepository();
+
+        foreach ($notifications->pourReclamation($id) as $notification) {
+            $evenements[] = [
+                'date'    => $notification['date_envoi'],
+                'type'    => 'email',
+                'titre'   => 'Email à l\'étudiant : ' . $notification['sujet'],
+                'auteur'  => 'Système',
+                'contenu' => $notification['statut_envoi'] === 'ECHEC' ? $notification['message_erreur'] : null,
+                'etat'    => $notification['statut_envoi'],
+            ];
+        }
+
+        // Tri chronologique stable (a date egale, l'ordre ci-dessus est conserve).
+        $ordre = array_keys($evenements);
+        array_multisort(array_column($evenements, 'date'), SORT_ASC, $ordre, SORT_ASC, $evenements);
+
+        return $evenements;
     }
 
     /**

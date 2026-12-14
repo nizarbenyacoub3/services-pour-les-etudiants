@@ -57,7 +57,7 @@ class NotificationService
             . ' le ' . $this->date($demande['date_soumission']) . ".\n\n"
             . "Numéro de suivi : {$demande['numero_suivi']}\n\n"
             . "Vous pouvez suivre l'avancement de votre demande à tout moment :\n"
-            . $this->lienSuivi() . "\n"
+            . $this->lienSuivi($demande['numero_suivi']) . "\n"
             . "(munissez-vous de votre numéro de suivi et de votre adresse email universitaire)\n\n"
             . $this->signature();
 
@@ -98,7 +98,7 @@ class NotificationService
             . ($document !== null
                 ? "Vous trouverez le document en pièce jointe de cet email.\n\n"
                 : "Le document est disponible auprès du service de scolarité.\n\n")
-            . "Suivi de la demande : " . $this->lienSuivi() . "\n\n"
+            . "Suivi de la demande : " . $this->lienSuivi($demande['numero_suivi']) . "\n\n"
             . $this->signature();
 
         return $this->envoyer([
@@ -225,13 +225,30 @@ class NotificationService
             . "Cet email est envoyé automatiquement, merci de ne pas y répondre.";
     }
 
-    private function lienSuivi(): string
+    /**
+     * Lien direct vers la page de suivi, numero deja rempli (EF-12, RG-10).
+     * L'email reste a saisir par l'etudiant : il n'apparait jamais dans l'URL.
+     */
+    private function lienSuivi(string $numeroSuivi): string
     {
-        return $this->url('/suivi');
+        return $this->url('/suivi?numero=' . rawurlencode($numeroSuivi));
     }
 
+    /**
+     * URL absolue pour un email. Pendant une requete web, on reprend l'adresse
+     * reelle du site (y compris un sous-dossier XAMPP) ; en ligne de commande,
+     * on utilise APP_URL.
+     */
     private function url(string $chemin): string
     {
+        $hote = (string) ($_SERVER['HTTP_HOST'] ?? '');
+
+        if ($hote !== '' && preg_match('/^[A-Za-z0-9.\-]+(:[0-9]+)?$/', $hote) && function_exists('base_path')) {
+            $https = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+
+            return ($https ? 'https' : 'http') . '://' . $hote . base_path() . $chemin;
+        }
+
         return rtrim((string) config('app.url', 'http://localhost:8000'), '/') . $chemin;
     }
 
