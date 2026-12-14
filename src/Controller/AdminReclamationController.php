@@ -62,6 +62,7 @@ class AdminReclamationController
             'pageTitle'   => 'Réclamation ' . $reclamation['reference'],
             'reclamation' => $reclamation,
             'reponses'    => $this->service->reponses($id),
+            'historique'  => $this->service->historique($reclamation),
             'statuts'     => ReclamationService::STATUTS,
             'motifs'      => ReclamationService::MOTIFS,
         ]);

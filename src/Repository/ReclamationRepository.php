@@ -196,6 +196,23 @@ class ReclamationRepository
     }
 
     /**
+     * Actions administratives tracees sur une reclamation (prise en charge, reponse).
+     */
+    public function journal(int $reclamationId): array
+    {
+        $requete = $this->pdo->prepare(
+            "SELECT j.id, j.action, j.date_action, j.details, a.nom AS administrateur
+             FROM journal_action j
+             INNER JOIN administrateur a ON a.id = j.administrateur_id
+             WHERE j.entite = 'reclamation' AND j.id_entite = :id_entite
+             ORDER BY j.date_action ASC, j.id ASC"
+        );
+        $requete->execute(['id_entite' => (string) $reclamationId]);
+
+        return $requete->fetchAll();
+    }
+
+    /**
      * Trace une action administrative dans JOURNAL_ACTION (ENF-12).
      */
     public function journaliser(int $administrateurId, string $action, int $reclamationId, string $details = ''): void
