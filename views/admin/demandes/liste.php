@@ -13,7 +13,7 @@ unset($parametresPage['page']);
 $queryPage = http_build_query($parametresPage);
 
 $lienPage = static function (int $numero) use ($queryPage): string {
-    return '/admin/demandes?' . ($queryPage !== '' ? $queryPage . '&' : '') . 'page=' . $numero;
+    return url('/admin/demandes?' . ($queryPage !== '' ? $queryPage . '&' : '') . 'page=' . $numero);
 };
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
@@ -21,7 +21,7 @@ $lienPage = static function (int $numero) use ($queryPage): string {
     <span class="text-muted small"><?= (int) $total ?> demande(s) au total</span>
 </div>
 
-<form method="get" action="/admin/demandes" class="form-inline mb-3">
+<form method="get" action="<?= e(url('/admin/demandes')) ?>" class="form-inline mb-3">
     <label class="mr-2" for="type_document_id">Type</label>
     <select class="form-control form-control-sm mr-3 mb-1" id="type_document_id" name="type_document_id">
         <option value="">Tous les types</option>
@@ -43,7 +43,7 @@ $lienPage = static function (int $numero) use ($queryPage): string {
     </select>
 
     <button type="submit" class="btn btn-primary btn-sm mb-1">Filtrer</button>
-    <a href="/admin/demandes" class="btn btn-outline-secondary btn-sm mb-1 ml-2">Réinitialiser</a>
+    <a href="<?= e(url('/admin/demandes')) ?>" class="btn btn-outline-secondary btn-sm mb-1 ml-2">Réinitialiser</a>
 </form>
 
 <div class="card">
@@ -79,7 +79,7 @@ $lienPage = static function (int $numero) use ($queryPage): string {
                                 </span>
                             </td>
                             <td class="text-right">
-                                <a href="/admin/demandes/detail?id=<?= (int) $demande['id'] ?>"
+                                <a href="<?= e(url('/admin/demandes/detail')) ?>?id=<?= (int) $demande['id'] ?>"
                                    class="btn btn-outline-primary btn-sm">Ouvrir</a>
                             </td>
                         </tr>

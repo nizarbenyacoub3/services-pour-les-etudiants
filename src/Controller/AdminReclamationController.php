@@ -33,7 +33,7 @@ class AdminReclamationController
             $statut = null;
         }
 
-        view('admin/reclamations/liste', [
+        admin_view('reclamations/liste', [
             'pageTitle'    => 'Réclamations',
             'reclamations' => $this->service->lister($statut),
             'totaux'       => $this->service->compterParStatut(),
@@ -58,7 +58,7 @@ class AdminReclamationController
             redirect('/admin/reclamations');
         }
 
-        view('admin/reclamations/detail', [
+        admin_view('reclamations/detail', [
             'pageTitle'   => 'Réclamation ' . $reclamation['reference'],
             'reclamation' => $reclamation,
             'reponses'    => $this->service->reponses($id),

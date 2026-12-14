@@ -15,7 +15,7 @@ unset($parametresPage['page']);
 $queryPage = http_build_query($parametresPage);
 
 $lienPage = static function (int $numero) use ($queryPage): string {
-    return '/admin/historique?' . ($queryPage !== '' ? $queryPage . '&' : '') . 'page=' . $numero;
+    return url('/admin/historique?' . ($queryPage !== '' ? $queryPage . '&' : '') . 'page=' . $numero);
 };
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
@@ -25,7 +25,7 @@ $lienPage = static function (int $numero) use ($queryPage): string {
 
 <div class="card mb-3">
     <div class="card-body">
-        <form method="get" action="/admin/historique" class="form-row align-items-end">
+        <form method="get" action="<?= e(url('/admin/historique')) ?>" class="form-row align-items-end">
             <div class="form-group col-md-3 mb-2">
                 <label for="q">N° de suivi ou Apogée</label>
                 <input type="text" class="form-control form-control-sm" id="q" name="q"
@@ -70,7 +70,7 @@ $lienPage = static function (int $numero) use ($queryPage): string {
 
             <div class="form-group col-12 mb-0">
                 <button type="submit" class="btn btn-primary btn-sm">Rechercher</button>
-                <a href="/admin/historique" class="btn btn-outline-secondary btn-sm ml-2">Réinitialiser</a>
+                <a href="<?= e(url('/admin/historique')) ?>" class="btn btn-outline-secondary btn-sm ml-2">Réinitialiser</a>
             </div>
         </form>
     </div>
@@ -119,7 +119,7 @@ $lienPage = static function (int $numero) use ($queryPage): string {
                                 <?= $demande['motif_refus'] ? nl2br(e($demande['motif_refus'])) : '<span class="text-muted">—</span>' ?>
                             </td>
                             <td class="text-right">
-                                <a href="/admin/demandes/detail?id=<?= (int) $demande['id'] ?>"
+                                <a href="<?= e(url('/admin/demandes/detail')) ?>?id=<?= (int) $demande['id'] ?>"
                                    class="btn btn-outline-primary btn-sm">Ouvrir</a>
                             </td>
                         </tr>

@@ -14,7 +14,7 @@ $libellesAction = [
 $enAttente = $demande['statut'] === 'EN_ATTENTE';
 ?>
 <div class="mb-3">
-    <a href="/admin/demandes" class="small">&larr; Retour à la liste</a>
+    <a href="<?= e(url('/admin/demandes')) ?>" class="small">&larr; Retour à la liste</a>
 </div>
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
@@ -101,7 +101,7 @@ $enAttente = $demande['statut'] === 'EN_ATTENTE';
                         &middot; <?= e(number_format(((int) $document['taille']) / 1024, 1, ',', ' ')) ?> Ko
                     </p>
                     <a class="btn btn-outline-primary btn-sm"
-                       href="/admin/demandes/document?id=<?= (int) $demande['id'] ?>"
+                       href="<?= e(url('/admin/demandes/document')) ?>?id=<?= (int) $demande['id'] ?>"
                        target="_blank" rel="noopener">Consulter le document</a>
                 <?php else: ?>
                     <p class="text-muted mb-0">Aucun document joint.</p>
@@ -110,7 +110,7 @@ $enAttente = $demande['statut'] === 'EN_ATTENTE';
                 <?php if ($enAttente): ?>
                     <hr>
                     <h6>Joindre / remplacer le document</h6>
-                    <form method="post" action="/admin/demandes/televerser" enctype="multipart/form-data">
+                    <form method="post" action="<?= e(url('/admin/demandes/televerser')) ?>" enctype="multipart/form-data">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="id" value="<?= (int) $demande['id'] ?>">
 
@@ -139,7 +139,7 @@ $enAttente = $demande['statut'] === 'EN_ATTENTE';
                         Passe la demande au statut « Acceptée », enregistre la date et l'administrateur,
                         puis notifie l'étudiant par email.
                     </p>
-                    <form method="post" action="/admin/demandes/accepter"
+                    <form method="post" action="<?= e(url('/admin/demandes/accepter')) ?>"
                           onsubmit="return confirm('Accepter cette demande ?');">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="id" value="<?= (int) $demande['id'] ?>">
@@ -149,7 +149,7 @@ $enAttente = $demande['statut'] === 'EN_ATTENTE';
 
                 <div class="col-md-7 mb-3">
                     <h6>Refuser</h6>
-                    <form method="post" action="/admin/demandes/refuser">
+                    <form method="post" action="<?= e(url('/admin/demandes/refuser')) ?>">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="id" value="<?= (int) $demande['id'] ?>">
 
