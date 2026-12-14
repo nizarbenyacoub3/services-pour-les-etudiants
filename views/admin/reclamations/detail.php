@@ -11,7 +11,7 @@ $statutsDemande = [
 ];
 ?>
 <div class="mb-3">
-    <a href="/admin/reclamations" class="small">&larr; Retour à la liste</a>
+    <a href="<?= e(url('/admin/reclamations')) ?>" class="small">&larr; Retour à la liste</a>
 </div>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -108,13 +108,13 @@ $statutsDemande = [
 
         <?php if ($reclamation['statut'] === 'EN_ATTENTE'): ?>
             <p>Prenez en charge cette réclamation avant de rédiger une réponse.</p>
-            <form method="post" action="/admin/reclamations/prendre-en-charge">
+            <form method="post" action="<?= e(url('/admin/reclamations/prendre-en-charge')) ?>">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="id" value="<?= (int) $reclamation['id'] ?>">
                 <button type="submit" class="btn btn-primary">Prendre en charge</button>
             </form>
         <?php elseif ($reclamation['statut'] === 'EN_COURS'): ?>
-            <form method="post" action="/admin/reclamations/repondre">
+            <form method="post" action="<?= e(url('/admin/reclamations/repondre')) ?>">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="id" value="<?= (int) $reclamation['id'] ?>">
 

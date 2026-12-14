@@ -14,7 +14,7 @@ $classesStatut = [
                     Saisissez le numéro de suivi reçu lors de votre demande et votre adresse email universitaire.
                 </p>
 
-                <form method="post" action="/suivi">
+                <form method="post" action="<?= e(url('/suivi')) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                     <div class="form-group">
@@ -31,7 +31,7 @@ $classesStatut = [
                     </div>
 
                     <button type="submit" class="btn btn-primary">Consulter</button>
-                    <a href="/" class="btn btn-link">Retour à l'accueil</a>
+                    <a href="<?= e(url('/')) ?>" class="btn btn-link">Retour à l'accueil</a>
                 </form>
             </div>
         </div>
@@ -70,7 +70,7 @@ $classesStatut = [
                         </div>
                         <p class="small text-muted mt-3 mb-0">
                             Vous contestez cette décision ?
-                            <a href="/reclamation">Déposer une réclamation</a>
+                            <a href="<?= e(url('/reclamation')) ?>">Déposer une réclamation</a>
                         </p>
                     <?php elseif ($resultat['statut'] === 'EN_ATTENTE'): ?>
                         <p class="small text-muted mt-3 mb-0">

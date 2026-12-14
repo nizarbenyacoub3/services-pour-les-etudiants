@@ -13,7 +13,7 @@
                     Conservez cette référence. La réponse de l'administration vous sera envoyée par email.
                 </p>
 
-                <a href="/" class="btn btn-link btn-sm px-0">Retour à l'accueil</a>
+                <a href="<?= e(url('/')) ?>" class="btn btn-link btn-sm px-0">Retour à l'accueil</a>
             </div>
         </div>
     </div>

@@ -12,14 +12,14 @@ $totalGeneral = array_sum($totaux);
 
 <ul class="nav nav-pills mb-3">
     <li class="nav-item">
-        <a class="nav-link<?= $statutFiltre === null ? ' active' : '' ?>" href="/admin/reclamations">
+        <a class="nav-link<?= $statutFiltre === null ? ' active' : '' ?>" href="<?= e(url('/admin/reclamations')) ?>">
             Toutes <span class="badge badge-light"><?= (int) $totalGeneral ?></span>
         </a>
     </li>
     <?php foreach ($statuts as $code => $libelle): ?>
         <li class="nav-item">
             <a class="nav-link<?= $statutFiltre === $code ? ' active' : '' ?>"
-               href="/admin/reclamations?statut=<?= e($code) ?>">
+               href="<?= e(url('/admin/reclamations')) ?>?statut=<?= e($code) ?>">
                 <?= e($libelle) ?> <span class="badge badge-light"><?= (int) ($totaux[$code] ?? 0) ?></span>
             </a>
         </li>
@@ -61,7 +61,7 @@ $totalGeneral = array_sum($totaux);
                                 </span>
                             </td>
                             <td class="text-right">
-                                <a href="/admin/reclamations/detail?id=<?= (int) $reclamation['id'] ?>"
+                                <a href="<?= e(url('/admin/reclamations/detail')) ?>?id=<?= (int) $reclamation['id'] ?>"
                                    class="btn btn-outline-primary btn-sm">Ouvrir</a>
                             </td>
                         </tr>

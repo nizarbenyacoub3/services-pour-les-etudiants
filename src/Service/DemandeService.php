@@ -56,8 +56,8 @@ class DemandeService
             $erreurs[] = 'Le numéro Apogée doit contenir 8 chiffres.';
         }
 
-        if ($cin !== '' && !preg_match('/^[A-Z]{1,2}[0-9]{6}$/', $cin)) {
-            $erreurs[] = 'Le CIN doit être au format AB123456.';
+        if ($cin !== '' && !preg_match('/^[A-Z]{2}[0-9]{5,6}$/', $cin)) {
+            $erreurs[] = 'Le CIN doit être au format 2 lettres suivies de 5 chiffres (ex. AB12345).';
         }
 
         return [

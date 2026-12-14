@@ -11,8 +11,8 @@
 
                 <p class="text-muted small">Conservez ce numéro pour suivre votre demande.</p>
 
-                <a href="/demande" class="btn btn-outline-primary btn-sm">Nouvelle demande</a>
-                <a href="/" class="btn btn-link btn-sm">Retour Ã  l'accueil</a>
+                <a href="<?= e(url('/demande')) ?>" class="btn btn-outline-primary btn-sm">Nouvelle demande</a>
+                <a href="<?= e(url('/')) ?>" class="btn btn-link btn-sm">Retour à l'accueil</a>
             </div>
         </div>
     </div>
