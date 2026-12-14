@@ -486,3 +486,39 @@ body.admin-body {
     }
 }
 
+
+/* Historique des echanges d'une reclamation (E9-4) */
+.historique-echanges {
+    border-left: 2px solid #dee2e6;
+    margin-left: .9rem;
+}
+
+.historique-item {
+    display: flex;
+    position: relative;
+    padding: 0 0 1.1rem 1.4rem;
+}
+
+.historique-item:last-child {
+    padding-bottom: 0;
+}
+
+.historique-icone {
+    align-items: center;
+    background: #fff;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    display: flex;
+    font-size: .75rem;
+    height: 1.8rem;
+    justify-content: center;
+    left: -.95rem;
+    position: absolute;
+    top: 0;
+    width: 1.8rem;
+}
+
+.historique-contenu {
+    flex: 1;
+    min-width: 0;
+}

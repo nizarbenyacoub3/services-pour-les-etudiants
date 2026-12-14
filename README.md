@@ -82,7 +82,7 @@ Les champs complémentaires par type de document sont définis dans
 | URL | Description |
 | --- | --- |
 | `/admin/reclamations` | Liste des réclamations, filtre par statut |
-| `/admin/reclamations/detail?id=N` | Détail, dossier associé, prise en charge et réponse |
+| `/admin/reclamations/detail?id=N` | Détail, dossier associé, historique des échanges, prise en charge et réponse |
 
 Cycle de vie : « En attente » → **Prendre en charge** → « En cours » → **Envoyer la réponse**
 → « Traitée ». La réponse (une seule par réclamation) est envoyée par email à l'étudiant.
@@ -140,6 +140,15 @@ Configuration dans `.env` :
   (s'ouvre avec Outlook / Thunderbird).
 - `MAIL_DRIVER=smtp` : envoi réel via `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` (`tls`, `ssl` ou `none`),
   `MAIL_USERNAME`, `MAIL_PASSWORD`. Pour Gmail : `smtp.gmail.com`, port 587, `tls` et un mot de passe d'application.
+
+Tester la configuration (envoie un email de test, ou l'écrit dans `storage/mails` en mode `log`) :
+
+```bash
+php tools/tester-email.php prenom.nom@gmail.com
+```
+
+Le lien de suivi des emails (`/suivi?numero=DEM-...`, numéro pré-rempli) reprend l'adresse réelle du site,
+sous-dossier XAMPP compris. `APP_URL` n'est utilisé que pour les emails envoyés en ligne de commande.
 
 ## Structure du projet
 
