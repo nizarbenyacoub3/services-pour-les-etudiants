@@ -107,3 +107,11 @@ $url = static function (string $path) use ($basePath): string {
     </header>
 
     <main class="admin-content">
+        <?php foreach (recuperer_flash() as $message): ?>
+            <div class="alert alert-<?= e($message['type']) ?> alert-dismissible fade show" role="alert">
+                <?= e($message['message']) ?>
+                <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        <?php endforeach; ?>

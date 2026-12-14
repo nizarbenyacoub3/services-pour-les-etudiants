@@ -8,13 +8,13 @@ $typeSelectionne = (int) old('type_document_id', (string) ($types[0]['id'] ?? 0)
                 <?= e($etudiant['prenom'] . ' ' . $etudiant['nom']) ?>
                 &middot; <?= e($etudiant['email']) ?>
             </div>
-            <a href="/demande/annuler" class="small">Changer d'étudiant</a>
+            <a href="<?= e(url('/demande/annuler')) ?>" class="small">Changer d'étudiant</a>
         </div>
 
         <div class="card">
             <div class="card-header">Choix du document</div>
             <div class="card-body">
-                <form method="post" action="/demande/enregistrer">
+                <form method="post" action="<?= e(url('/demande/enregistrer')) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                     <p class="font-weight-bold mb-2">Type de document</p>
@@ -71,7 +71,7 @@ $typeSelectionne = (int) old('type_document_id', (string) ($types[0]['id'] ?? 0)
                     <?php endforeach; ?>
 
                     <button type="submit" class="btn btn-primary">Envoyer la demande</button>
-                    <a href="/" class="btn btn-link">Annuler</a>
+                    <a href="<?= e(url('/')) ?>" class="btn btn-link">Annuler</a>
                 </form>
             </div>
         </div>

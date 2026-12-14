@@ -11,7 +11,7 @@ $motifChoisi = old('motif');
                     le service de scolarité vous répondra par email.
                 </p>
 
-                <form method="post" action="/reclamation">
+                <form method="post" action="<?= e(url('/reclamation')) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                     <div class="form-group">
@@ -49,7 +49,7 @@ $motifChoisi = old('motif');
                     </div>
 
                     <button type="submit" class="btn btn-primary">Envoyer la réclamation</button>
-                    <a href="/" class="btn btn-link">Annuler</a>
+                    <a href="<?= e(url('/')) ?>" class="btn btn-link">Annuler</a>
                 </form>
             </div>
         </div>

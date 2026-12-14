@@ -5,7 +5,7 @@
             <div class="card-body">
                 <p class="text-muted mb-4">Renseignez les trois informations de votre dossier.</p>
 
-                <form method="post" action="/demande/verifier">
+                <form method="post" action="<?= e(url('/demande/verifier')) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
                     <div class="form-group">
@@ -26,11 +26,11 @@
                         <label for="cin">CIN</label>
                         <input type="text" class="form-control" id="cin" name="cin"
                                value="<?= e(old('cin')) ?>" maxlength="8" required>
-                        <small class="form-text text-muted">Exemple : AB123456</small>
+                        <small class="form-text text-muted">2 lettres suivies de 5 chiffres (ex. AB12345)</small>
                     </div>
 
                     <button type="submit" class="btn btn-primary">Continuer</button>
-                    <a href="/" class="btn btn-link">Annuler</a>
+                    <a href="<?= e(url('/')) ?>" class="btn btn-link">Annuler</a>
                 </form>
             </div>
         </div>
