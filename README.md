@@ -68,7 +68,9 @@ Les autres étudiants de test sont dans `sql/seed.sql` (domaine `@etu.uae.ac.ma`
 `sql/seed.sql` contient un scénario complet prêt pour la présentation :
 
 - 10 étudiants (CNE, date et lieu de naissance, filière, niveau) et 240 notes sur
-  `2025-2026` et `2026-2027` ;
+  `2025-2026` et `2026-2027` ; règle de validation : **10/20 en années
+  préparatoires** (1ère et 2ème année), **12/20 en cycle ingénieur** (3ème,
+  4ème et 5ème année) ;
 - 8 demandes : 4 en attente (une par type), 3 acceptées avec PDF généré dans
   `uploads/demandes/demo/` et 1 refusée avec motif ;
 - 3 réclamations : 1 en attente, 1 en cours, 1 traitée avec réponse ;
@@ -94,7 +96,9 @@ Les champs complémentaires par type de document sont définis dans
 
 - **Année universitaire** : liste déroulante de `2019-2020` à `2026-2027` ;
 - **Attestation de réussite** : seule l'année est demandée, la moyenne générale est
-  calculée depuis les notes du dossier (table `note`) ;
+  calculée depuis les notes du dossier (table `note`) ; la décision du jury
+  applique le seuil de validation du cycle (10/20 en année préparatoire, 12/20 en
+  cycle ingénieur) ;
 - **Relevé de notes** : année universitaire + semestre ;
 - **Convention de stage** : entreprise, date de début et date de fin.
 

@@ -33,6 +33,9 @@ screenshots/
   naissance, filière et niveau.
 - **240 notes** (modules, note/20, résultat, session, points jury) sur les années
   `2025-2026` et `2026-2027` pour les 4 filières.
+- **Règle de validation** : 10/20 en années préparatoires (1ère et 2ème année),
+  12/20 en cycle ingénieur (3ème, 4ème et 5ème année) — appliquée au résultat de
+  chaque module et à la décision du jury (Admis / Non admis).
 - **4 types de documents** : attestation de scolarité, attestation de réussite,
   relevé de notes, convention de stage.
 - **8 demandes** pré-chargées :

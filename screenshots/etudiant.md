@@ -35,7 +35,8 @@ est accessible sur `http://localhost:8000`.
   proposés ; les champs complémentaires dépendent du type choisi (année
   universitaire en liste, semestre pour le relevé, entreprise et dates pour la
   convention). La moyenne générale n'est pas saisie par l'étudiant : elle est
-  calculée depuis ses notes.
+  calculée depuis ses notes et la validation applique le seuil du cycle
+  (10/20 en années préparatoires, 12/20 en cycle ingénieur).
 - **Suivi** : le numéro de suivi et l'email doivent correspondre à la même
   demande ; même message générique dans le cas contraire (RG-12).
 - **Document** : téléchargeable uniquement si la demande est **Acceptée** et

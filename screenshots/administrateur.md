@@ -38,9 +38,11 @@ base de démonstration chargée (`sql/seed.sql`).
 - **Document généré** : le document n'est plus téléversé ; il est généré par
   `DocumentGeneratorService` (FPDF) selon le type de demande :
   - attestation de scolarité ;
-  - attestation de réussite (moyenne calculée depuis la table `note`) ;
-  - relevé de notes (modules, notes, résultats, session, points jury, moyenne,
-    décision d'admission) ;
+  - attestation de réussite (moyenne calculée depuis la table `note`, décision du
+    jury selon le seuil de validation du cycle : 10/20 en année préparatoire,
+    12/20 en cycle ingénieur) ;
+  - relevé de notes (modules, notes, résultats évalués avec ce même seuil,
+    session, points jury, moyenne, décision d'admission) ;
   - convention de stage (entreprise et dates saisies par l'étudiant).
   Chaque document porte le cachet de l'école et la signature du Directeur. Il
   peut être régénéré tant que la demande est en attente ; chaque génération est

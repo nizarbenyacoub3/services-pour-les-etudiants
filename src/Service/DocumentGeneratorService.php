@@ -18,6 +18,12 @@ use App\Repository\NoteRepository;
  */
 class DocumentGeneratorService
 {
+    /** Seuil de validation en annees preparatoires (1ere et 2eme annee). */
+    public const SEUIL_PREPA = 10.0;
+
+    /** Seuil de validation en cycle ingenieur (3eme, 4eme et 5eme annee). */
+    public const SEUIL_CYCLE_INGENIEUR = 12.0;
+
     private const UNIVERSITE = 'Université Abdelmalek Essaâdi';
     private const ECOLE = 'École Nationale des Sciences Appliquées de Tétouan';
     private const VILLE = 'Tétouan';
@@ -341,11 +347,17 @@ class DocumentGeneratorService
             . ' au titre de l\'année universitaire ' . $annee
             . ' et a obtenu une moyenne générale de ' . $this->formatMoyenne($moyenne) . ' / 20.');
 
+        $seuil = $this->seuilValidation($demande['niveau']);
         $pdf->SetFont('Helvetica', 'B', 11);
         $pdf->SetTextColor(20, 20, 20);
         $pdf->SetFillColor(236, 238, 241);
-        $pdf->Cell(0, 8, 'Décision du jury : ' . $this->decision($moyenne), 1, 1, 'C', true);
-        $pdf->Ln(5);
+        $pdf->Cell(0, 8, 'Décision du jury : ' . $this->decision($moyenne, $demande['niveau']), 1, 1, 'C', true);
+        $pdf->SetFont('Helvetica', 'I', 8);
+        $pdf->SetTextColor(90, 90, 90);
+        $pdf->Cell(0, 4.5, 'Seuil de validation appliqué : ' . $this->formatSeuil($seuil) . '/20 ('
+            . $this->libelleCycle($demande['niveau']) . ').', 0, 1, 'C');
+        $pdf->SetTextColor(20, 20, 20);
+        $pdf->Ln(4);
 
         $this->paragraphe($pdf, 'En foi de quoi la présente attestation est délivrée à l\'intéressé(e) '
             . 'pour servir et valoir ce que de droit.');
@@ -385,11 +397,12 @@ class DocumentGeneratorService
         $pdf->Ln();
 
         $pdf->SetFont('Helvetica', '', 8.6);
+        $seuil = $this->seuilValidation($demande['niveau']);
 
         foreach ($notes as $note) {
             $valeur = number_format((float) $note['note'], 2, ',', ' ')
                 . ' / ' . number_format((float) $note['bareme'], 0, ',', ' ');
-            $resultat = $note['resultat'] === 'VALIDE' ? 'Validé' : 'Non Validé';
+            $resultat = (float) $note['note'] >= $seuil ? 'Validé' : 'Non Validé';
 
             $pdf->Cell(78, 7, ' ' . $note['module'], 1, 0, 'L');
             $pdf->Cell(28, 7, $valeur, 1, 0, 'C');
@@ -403,13 +416,15 @@ class DocumentGeneratorService
         $pdf->SetFont('Helvetica', 'B', 10);
         $pdf->Cell(105, 7, 'Résultat d\'admission :', 0, 0, 'L');
         $pdf->Cell(40, 7, $this->formatMoyenne($moyenne) . ' / 20', 0, 0, 'L');
-        $pdf->Cell(35, 7, $this->decision($moyenne), 0, 1, 'R');
+        $pdf->Cell(35, 7, $this->decision($moyenne, $demande['niveau']), 0, 1, 'R');
 
         $pdf->SetFont('Helvetica', 'I', 8);
         $pdf->SetTextColor(90, 90, 90);
         $pdf->Ln(1);
         $pdf->MultiCell(0, 4, 'Moyenne calculée à partir des notes enregistrées dans le dossier de l\'étudiant '
-            . '(semestre ' . $semestre . ', année universitaire ' . $annee . ').', 0, 'L');
+            . '(semestre ' . $semestre . ', année universitaire ' . $annee . '). '
+            . 'Seuil de validation : ' . $this->formatSeuil($seuil) . '/20 ('
+            . $this->libelleCycle($demande['niveau']) . ').', 0, 'L');
 
         $this->piedDocument($pdf, 'Avis important : il ne peut être délivré qu\'un seul exemplaire du présent relevé. '
             . 'Aucun duplicata ne sera fourni.');
@@ -521,9 +536,44 @@ class DocumentGeneratorService
         return number_format($moyenne, 2, ',', ' ');
     }
 
-    private function decision(float $moyenne): string
+    /**
+     * Seuil de validation selon le cycle :
+     *  - 1ere et 2eme annee (annees preparatoires) : 10/20 ;
+     *  - 3eme, 4eme et 5eme annee (cycle ingenieur) : 12/20.
+     */
+    public function seuilValidation(?string $niveau): float
     {
-        return $moyenne >= 10 ? 'Admis' : 'Non admis';
+        return $this->estAnneePreparatoire($niveau) ? self::SEUIL_PREPA : self::SEUIL_CYCLE_INGENIEUR;
+    }
+
+    public function estAnneePreparatoire(?string $niveau): bool
+    {
+        $niveau = trim((string) $niveau);
+
+        if ($niveau === '') {
+            return false;
+        }
+
+        if (preg_match('/^(1|2)(ère|ere|ème|eme|e)?\s*ann[ée]e/iu', $niveau)) {
+            return true;
+        }
+
+        return stripos($niveau, 'préparatoire') !== false || stripos($niveau, 'preparatoire') !== false;
+    }
+
+    public function libelleCycle(?string $niveau): string
+    {
+        return $this->estAnneePreparatoire($niveau) ? 'année préparatoire' : 'cycle ingénieur';
+    }
+
+    private function formatSeuil(float $seuil): string
+    {
+        return number_format($seuil, 0, ',', ' ');
+    }
+
+    private function decision(float $moyenne, ?string $niveau = null): string
+    {
+        return $moyenne >= $this->seuilValidation($niveau) ? 'Admis' : 'Non admis';
     }
 
     private function formation(array $demande): string
