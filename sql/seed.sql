@@ -5,6 +5,14 @@
 --   Administrateur : login « admin », mot de passe « admin123 »
 --   Etudiant       : youssef.elamrani@etu.uae.ac.ma / 19004567 / AB123456
 --
+-- Scenario de demonstration pre-charge :
+--   10 etudiants avec CNE, date/lieu de naissance, filiere, niveau et 240 notes
+--   4 types de documents
+--   8 demandes : 4 en attente, 3 acceptees (PDF joints dans uploads/demandes/demo),
+--                1 refusee avec motif
+--   3 reclamations : 1 en attente, 1 en cours, 1 traitee avec reponse
+--   notifications et journal des actions renseignes
+--
 -- Les mots de passe sont stockes sous forme de hash (password_hash), jamais en clair.
 
 USE services_etudiants;
@@ -285,3 +293,95 @@ INSERT INTO note (etudiant_id, annee_universitaire, semestre, module, note, bare
     (10, '2026-2027', 'S2', 'Génie logiciel', 7.64, 20.00, 'NON_VALIDE', 'S2 2026/27', 6),
     (10, '2026-2027', 'S2', 'Probabilités et statistiques', 9.93, 20.00, 'NON_VALIDE', 'S2 2026/27', 4),
     (10, '2026-2027', 'S2', 'Théorie des graphes', 13.20, 20.00, 'VALIDE', 'S2 2026/27', 6);
+
+-- ---------------------------------------------------------------------
+-- Demandes de demonstration
+--   1 : Youssef El Amrani  - Releve de notes 2026-2027 (S5) - acceptee
+--   2 : Salma Bennani      - Attestation de scolarite        - acceptee
+--   3 : Hamza Ouazzani     - Attestation de reussite 2025-26- refusee
+--   4 : Imane Tazi         - Convention de stage (Maroc Telecom) - acceptee
+--   5 : Nada Berrada       - Releve de notes 2026-2027 (S1) - en attente
+--   6 : Mehdi Alaoui       - Attestation de scolarite        - en attente
+--   7 : Sara Idrissi       - Attestation de reussite        - en attente
+--   8 : Anas Boukhris      - Convention de stage (Renault Tanger) - en attente
+-- ---------------------------------------------------------------------
+INSERT INTO demande (id, etudiant_id, type_document_id, administrateur_id, numero_suivi, date_soumission, statut, motif_refus, date_traitement) VALUES
+    (1, 1, 3, 1,    'DEM-20261210-10427', '2026-12-10 09:14:00', 'ACCEPTEE', NULL, '2026-12-10 11:02:00'),
+    (2, 2, 1, 1,    'DEM-20261209-23815', '2026-12-09 10:05:00', 'ACCEPTEE', NULL, '2026-12-10 14:20:00'),
+    (3, 3, 2, 1,    'DEM-20261212-31902', '2026-12-12 09:40:00', 'REFUSEE', 'Dossier incomplet : pièce justificative manquante.', '2026-12-12 15:10:00'),
+    (4, 4, 4, 1,    'DEM-20261215-47261', '2026-12-15 11:30:00', 'ACCEPTEE', NULL, '2026-12-16 09:50:00'),
+    (5, 6, 3, NULL, 'DEM-20261222-58104', '2026-12-22 16:05:00', 'EN_ATTENTE', NULL, NULL),
+    (6, 5, 1, NULL, 'DEM-20261223-60918', '2026-12-23 09:12:00', 'EN_ATTENTE', NULL, NULL),
+    (7, 8, 2, NULL, 'DEM-20261223-67430', '2026-12-23 10:40:00', 'EN_ATTENTE', NULL, NULL),
+    (8, 9, 4, NULL, 'DEM-20261223-71552', '2026-12-23 14:25:00', 'EN_ATTENTE', NULL, NULL);
+
+-- ---------------------------------------------------------------------
+-- Informations complementaires des demandes
+-- ---------------------------------------------------------------------
+INSERT INTO information_complementaire (demande_id, libelle, valeur) VALUES
+    (1, 'Année universitaire', '2026-2027'),
+    (1, 'Semestre', 'S5'),
+    (2, 'Année universitaire', '2026-2027'),
+    (3, 'Année universitaire', '2025-2026'),
+    (4, 'Entreprise d''accueil', 'Maroc Telecom'),
+    (4, 'Date de début du stage', '2027-02-01'),
+    (4, 'Date de fin du stage', '2027-03-31'),
+    (5, 'Année universitaire', '2026-2027'),
+    (5, 'Semestre', 'S1'),
+    (6, 'Année universitaire', '2026-2027'),
+    (7, 'Année universitaire', '2026-2027'),
+    (8, 'Entreprise d''accueil', 'Renault Tanger'),
+    (8, 'Date de début du stage', '2027-01-15'),
+    (8, 'Date de fin du stage', '2027-02-28');
+
+-- ---------------------------------------------------------------------
+-- Documents generes pour les demandes acceptees (fichiers PDF fournis
+-- dans uploads/demandes/demo/)
+-- ---------------------------------------------------------------------
+INSERT INTO document (demande_id, nom_fichier, chemin_stockage, type_mime, taille, date_ajout) VALUES
+    (1, 'releve_notes_DEM-20261210-10427.pdf', 'uploads/demandes/demo/releve_notes_DEM-20261210-10427.pdf', 'application/pdf', 66274, '2026-12-10 10:50:00'),
+    (2, 'attestation_scolarite_DEM-20261209-23815.pdf', 'uploads/demandes/demo/attestation_scolarite_DEM-20261209-23815.pdf', 'application/pdf', 65641, '2026-12-10 14:02:00'),
+    (4, 'convention_stage_DEM-20261215-47261.pdf', 'uploads/demandes/demo/convention_stage_DEM-20261215-47261.pdf', 'application/pdf', 65975, '2026-12-16 09:31:00');
+
+-- ---------------------------------------------------------------------
+-- Reclamations de demonstration (EN_ATTENTE, EN_COURS, TRAITEE)
+-- ---------------------------------------------------------------------
+INSERT INTO reclamation (id, etudiant_id, demande_id, reference, date_depot, motif, description, statut, date_traitement) VALUES
+    (1, 2, 2, 'REC-20261209-24681', '2026-12-09 16:15:00', 'RETARD', 'Ma demande d''attestation de scolarité est en attente depuis plusieurs jours et j''en ai besoin pour mon inscription.', 'TRAITEE', '2026-12-10 14:22:00'),
+    (2, 3, 3, 'REC-20261213-30817', '2026-12-13 11:20:00', 'CONTESTATION_REFUS', 'Je conteste le refus de mon attestation de réussite : mon dossier est complet et ma moyenne est suffisante pour valider l''année.', 'EN_COURS', NULL),
+    (3, 4, 4, 'REC-20261223-49206', '2026-12-23 15:40:00', 'PROBLEME_TECHNIQUE', 'Le lien de téléchargement de ma convention de stage ne s''ouvre pas sur mon téléphone.', 'EN_ATTENTE', NULL);
+
+-- ---------------------------------------------------------------------
+-- Reponse a la reclamation traitee
+-- ---------------------------------------------------------------------
+INSERT INTO reponse_reclamation (id, reclamation_id, administrateur_id, contenu, date_reponse, envoye_par_email) VALUES
+    (1, 1, 1, 'Votre demande d''attestation de scolarité a été traitée. Le document vous a été transmis par email et reste disponible dans la page de suivi.', '2026-12-10 14:22:00', 1);
+
+-- ---------------------------------------------------------------------
+-- Notifications email (journal des envois)
+-- ---------------------------------------------------------------------
+INSERT INTO notification (demande_id, reclamation_id, destinataire, type, sujet, message, date_envoi, statut_envoi) VALUES
+    (1, NULL, 'youssef.elamrani@etu.uae.ac.ma', 'CONFIRMATION_SOUMISSION', 'Demande enregistrée - DEM-20261210-10427', 'Bonjour Youssef El Amrani,\n\nVotre demande de « Relevé de notes » a bien été enregistrée le 10/12/2026 à 09:14.\n\nNuméro de suivi : DEM-20261210-10427', '2026-12-10 09:14:05', 'ENVOYE'),
+    (1, NULL, 'youssef.elamrani@etu.uae.ac.ma', 'ACCEPTATION', 'Demande acceptée - DEM-20261210-10427', 'Bonjour Youssef El Amrani,\n\nBonne nouvelle : votre demande de « Relevé de notes » (n° DEM-20261210-10427) a été acceptée. Vous trouverez le document en pièce jointe.', '2026-12-10 11:02:05', 'ENVOYE'),
+    (2, NULL, 'salma.bennani@etu.uae.ac.ma', 'CONFIRMATION_SOUMISSION', 'Demande enregistrée - DEM-20261209-23815', 'Bonjour Salma Bennani,\n\nVotre demande de « Attestation de scolarité » a bien été enregistrée le 09/12/2026 à 10:05.\n\nNuméro de suivi : DEM-20261209-23815', '2026-12-09 10:05:05', 'ENVOYE'),
+    (2, NULL, 'salma.bennani@etu.uae.ac.ma', 'ACCEPTATION', 'Demande acceptée - DEM-20261209-23815', 'Bonjour Salma Bennani,\n\nBonne nouvelle : votre demande de « Attestation de scolarité » (n° DEM-20261209-23815) a été acceptée. Vous trouverez le document en pièce jointe.', '2026-12-10 14:20:05', 'ENVOYE'),
+    (3, NULL, 'hamza.ouazzani@etu.uae.ac.ma', 'CONFIRMATION_SOUMISSION', 'Demande enregistrée - DEM-20261212-31902', 'Bonjour Hamza Ouazzani,\n\nVotre demande de « Attestation de réussite » a bien été enregistrée le 12/12/2026 à 09:40.\n\nNuméro de suivi : DEM-20261212-31902', '2026-12-12 09:40:05', 'ENVOYE'),
+    (3, NULL, 'hamza.ouazzani@etu.uae.ac.ma', 'REFUS', 'Demande refusée - DEM-20261212-31902', 'Bonjour Hamza Ouazzani,\n\nVotre demande de « Attestation de réussite » (n° DEM-20261212-31902) n''a pas pu être acceptée.\n\nMotif : Dossier incomplet : pièce justificative manquante.', '2026-12-12 15:10:05', 'ENVOYE'),
+    (4, NULL, 'imane.tazi@etu.uae.ac.ma', 'CONFIRMATION_SOUMISSION', 'Demande enregistrée - DEM-20261215-47261', 'Bonjour Imane Tazi,\n\nVotre demande de « Convention de stage » a bien été enregistrée le 15/12/2026 à 11:30.\n\nNuméro de suivi : DEM-20261215-47261', '2026-12-15 11:30:05', 'ENVOYE'),
+    (4, NULL, 'imane.tazi@etu.uae.ac.ma', 'ACCEPTATION', 'Demande acceptée - DEM-20261215-47261', 'Bonjour Imane Tazi,\n\nBonne nouvelle : votre demande de « Convention de stage » (n° DEM-20261215-47261) a été acceptée. Vous trouverez le document en pièce jointe.', '2026-12-16 09:50:05', 'ENVOYE'),
+    (NULL, 1, 'salma.bennani@etu.uae.ac.ma', 'REPONSE_RECLAMATION', 'Réponse à votre réclamation REC-20261209-24681', 'Bonjour Salma Bennani,\n\nLe service de scolarité a répondu à votre réclamation REC-20261209-24681 : votre demande a été traitée et le document vous a été transmis par email.', '2026-12-10 14:22:05', 'ENVOYE');
+
+-- ---------------------------------------------------------------------
+-- Journal des actions administratives
+-- ---------------------------------------------------------------------
+INSERT INTO journal_action (administrateur_id, action, entite, id_entite, date_action, resultat, details) VALUES
+    (1, 'GENERATION_DOCUMENT', 'demande', '1', '2026-12-10 10:50:00', 'SUCCES', 'Type : Relevé de notes'),
+    (1, 'ACCEPTATION_DEMANDE', 'demande', '1', '2026-12-10 11:02:00', 'SUCCES', 'Demande acceptée.'),
+    (1, 'GENERATION_DOCUMENT', 'demande', '2', '2026-12-10 14:02:00', 'SUCCES', 'Type : Attestation de scolarité'),
+    (1, 'ACCEPTATION_DEMANDE', 'demande', '2', '2026-12-10 14:20:00', 'SUCCES', 'Demande acceptée.'),
+    (1, 'REFUS_DEMANDE', 'demande', '3', '2026-12-12 15:10:00', 'SUCCES', 'Motif : Dossier incomplet : pièce justificative manquante.'),
+    (1, 'GENERATION_DOCUMENT', 'demande', '4', '2026-12-16 09:31:00', 'SUCCES', 'Type : Convention de stage'),
+    (1, 'ACCEPTATION_DEMANDE', 'demande', '4', '2026-12-16 09:50:00', 'SUCCES', 'Demande acceptée.'),
+    (1, 'PRISE_EN_CHARGE_RECLAMATION', 'reclamation', '1', '2026-12-09 16:30:00', 'SUCCES', ''),
+    (1, 'REPONSE_RECLAMATION', 'reclamation', '1', '2026-12-10 14:22:00', 'SUCCES', ''),
+    (1, 'PRISE_EN_CHARGE_RECLAMATION', 'reclamation', '2', '2026-12-13 14:05:00', 'SUCCES', '');

@@ -63,6 +63,20 @@ L'application est alors accessible sur http://localhost:8000
 
 Les autres étudiants de test sont dans `sql/seed.sql` (domaine `@etu.uae.ac.ma`).
 
+### Données de démonstration pré-chargées
+
+`sql/seed.sql` contient un scénario complet prêt pour la présentation :
+
+- 10 étudiants (CNE, date et lieu de naissance, filière, niveau) et 240 notes sur
+  `2025-2026` et `2026-2027` ;
+- 8 demandes : 4 en attente (une par type), 3 acceptées avec PDF généré dans
+  `uploads/demandes/demo/` et 1 refusée avec motif ;
+- 3 réclamations : 1 en attente, 1 en cours, 1 traitée avec réponse ;
+- notifications et journal des actions renseignés.
+
+Les captures d'écran et le détail des workflows par acteur (étudiant,
+administrateur) sont dans le dossier [`screenshots/`](screenshots/README.md).
+
 ## Parcours public implémenté
 
 | URL | Description |
