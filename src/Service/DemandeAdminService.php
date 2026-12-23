@@ -10,7 +10,7 @@ use App\Repository\TypeDocumentRepository;
  * Traitement administratif des demandes (E7) et historique/recherche (E8).
  *
  * Regles principales :
- *  - une demande est traitee une seule fois : accepter/refuser/televerser ne
+ *  - une demande est traitee une seule fois : accepter/refuser/generer ne
  *    fonctionnent que tant que le statut est EN_ATTENTE (RG-15, RG-26) ;
  *  - chaque decision est tracee dans JOURNAL_ACTION (RG-16, ENF-12) ;
  *  - les emails d'acceptation/refus sont envoyes via NotificationService, un
@@ -28,15 +28,6 @@ class DemandeAdminService
     public const HISTORIQUE_PAR_PAGE = 20;
 
     private const MOTIF_MAX = 1000;
-    private const UPLOAD_MAX = 10485760; // 10 Mo
-
-    private const UPLOAD_EXTENSIONS = [
-        'pdf'  => 'application/pdf',
-        'jpg'  => 'image/jpeg',
-        'jpeg' => 'image/jpeg',
-        'png'  => 'image/png',
-        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    ];
 
     private DemandeRepository $demandes;
     private TypeDocumentRepository $types;
@@ -60,7 +51,8 @@ class DemandeAdminService
     }
 
     /**
-     * Liste paginee avec filtres statut/type (EF-29, EF-30).
+     * Liste paginee des demandes en attente pour l'administration (EF-29, EF-30).
+     * Les demandes traitees (acceptees ou refusees) sont dans l'historique.
      */
     public function lister(array $filtres, int $page): array
     {
@@ -180,107 +172,6 @@ class DemandeAdminService
     }
 
     /**
-     * Joint (ou remplace) le document d'une demande en attente (EF-32).
-     *
-     * @param array $fichier une entree de $_FILES
-     *
-     * @return array{ok: bool, erreur: ?string}
-     */
-    public function televerser(int $demandeId, int $administrateurId, array $fichier): array
-    {
-        $demande = $this->demandes->trouverDetailPourAdmin($demandeId);
-
-        if ($demande === null) {
-            return ['ok' => false, 'erreur' => 'Demande introuvable.'];
-        }
-
-        if ($demande['statut'] !== 'EN_ATTENTE') {
-            return ['ok' => false, 'erreur' => 'Une demande traitée ne peut plus recevoir de document.'];
-        }
-
-        $erreur = (int) ($fichier['error'] ?? UPLOAD_ERR_NO_FILE);
-
-        if ($erreur === UPLOAD_ERR_NO_FILE) {
-            return ['ok' => false, 'erreur' => 'Veuillez sélectionner un fichier.'];
-        }
-
-        if ($erreur !== UPLOAD_ERR_OK) {
-            return ['ok' => false, 'erreur' => $this->messageErreurUpload($erreur)];
-        }
-
-        $taille = (int) ($fichier['size'] ?? 0);
-
-        if ($taille <= 0) {
-            return ['ok' => false, 'erreur' => 'Le fichier est vide.'];
-        }
-
-        if ($taille > self::UPLOAD_MAX) {
-            return ['ok' => false, 'erreur' => 'Le fichier ne doit pas dépasser 10 Mo.'];
-        }
-
-        $nomOriginal = (string) ($fichier['name'] ?? '');
-        $extension = strtolower(pathinfo($nomOriginal, PATHINFO_EXTENSION));
-
-        if (!isset(self::UPLOAD_EXTENSIONS[$extension])) {
-            return ['ok' => false, 'erreur' => 'Formats acceptés : PDF, JPG, PNG, DOCX.'];
-        }
-
-        $temporaire = (string) ($fichier['tmp_name'] ?? '');
-
-        if ($temporaire === '' || !is_uploaded_file($temporaire)) {
-            return ['ok' => false, 'erreur' => 'Téléversement invalide.'];
-        }
-
-        $mime = $this->verifierTypeMime($temporaire, $extension);
-
-        if ($mime === null) {
-            return ['ok' => false, 'erreur' => 'Le contenu du fichier ne correspond pas à son extension.'];
-        }
-
-        $dossier = $this->racineProjet . '/uploads/demandes/' . $demandeId;
-
-        if (!is_dir($dossier) && !mkdir($dossier, 0775, true) && !is_dir($dossier)) {
-            return ['ok' => false, 'erreur' => 'Impossible de préparer le dossier de stockage.'];
-        }
-
-        $nomStocke = bin2hex(random_bytes(10)) . '.' . $extension;
-        $destination = $dossier . '/' . $nomStocke;
-
-        if (!move_uploaded_file($temporaire, $destination)) {
-            return ['ok' => false, 'erreur' => 'Impossible d\'enregistrer le fichier.'];
-        }
-
-        $ancien = $this->demandes->documentDeLaDemande($demandeId);
-        $nomAffiche = $this->nomAffichage($nomOriginal);
-        $cheminRelatif = 'uploads/demandes/' . $demandeId . '/' . $nomStocke;
-
-        try {
-            $this->demandes->enregistrerDocument($demandeId, $nomAffiche, $cheminRelatif, $mime, $taille);
-            $this->demandes->journaliser(
-                $administrateurId,
-                'TELEVERSEMENT_DOCUMENT',
-                $demandeId,
-                'Fichier : ' . $nomAffiche
-            );
-        } catch (\Throwable $exception) {
-            @unlink($destination);
-            error_log('[demande] ' . $exception->getMessage());
-
-            return ['ok' => false, 'erreur' => 'Le document n\'a pas pu être enregistré.'];
-        }
-
-        if ($ancien !== null && ($ancien['chemin_stockage'] ?? '') !== $cheminRelatif) {
-            $ancienChemin = $this->cheminAbsolu($ancien['chemin_stockage']);
-
-            if ($ancienChemin !== null) {
-                @unlink($ancienChemin);
-            }
-        }
-
-        return ['ok' => true, 'erreur' => null];
-    }
-
-    /**
      * Historique des demandes traitees avec recherche multicritere (E8).
      */
     public function historique(array $filtres, int $page): array
@@ -303,16 +194,9 @@ class DemandeAdminService
 
     private function normaliserFiltresListe(array $filtres): array
     {
-        $statut = isset($filtres['statut']) && is_string($filtres['statut']) ? $filtres['statut'] : '';
-
-        if (!array_key_exists($statut, self::STATUTS)) {
-            $statut = '';
-        }
-
         $type = (int) ($filtres['type_document_id'] ?? 0);
 
         return [
-            'statut'           => $statut,
             'type_document_id' => $type > 0 ? $type : null,
         ];
     }
@@ -348,56 +232,6 @@ class DemandeAdminService
         $valide = \DateTime::createFromFormat('Y-m-d', $date);
 
         return ($valide !== false && $valide->format('Y-m-d') === $date) ? $date : '';
-    }
-
-    private function verifierTypeMime(string $chemin, string $extension): ?string
-    {
-        $attendu = self::UPLOAD_EXTENSIONS[$extension];
-
-        if (!class_exists(\finfo::class)) {
-            return $attendu;
-        }
-
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime = $finfo->file($chemin) ?: '';
-
-        if ($mime === '') {
-            return $attendu;
-        }
-
-        $acceptes = [$attendu];
-
-        if ($extension === 'docx') {
-            $acceptes[] = 'application/zip';
-            $acceptes[] = 'application/octet-stream';
-        }
-
-        if ($extension === 'jpg' || $extension === 'jpeg') {
-            $acceptes[] = 'image/jpg';
-        }
-
-        return in_array($mime, $acceptes, true) ? $attendu : null;
-    }
-
-    private function messageErreurUpload(int $code): string
-    {
-        return match ($code) {
-            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Le fichier est trop volumineux.',
-            UPLOAD_ERR_PARTIAL                       => 'Le téléversement est incomplet.',
-            UPLOAD_ERR_NO_TMP_DIR                    => 'Dossier temporaire manquant.',
-            UPLOAD_ERR_CANT_WRITE                    => 'Écriture du fichier impossible.',
-            UPLOAD_ERR_EXTENSION                     => 'Téléversement bloqué par une extension PHP.',
-            default                                  => 'Erreur pendant le téléversement.',
-        };
-    }
-
-    private function nomAffichage(string $nom): string
-    {
-        $nom = basename(str_replace('\\', '/', $nom));
-        $nom = preg_replace('/[^A-Za-z0-9._ \-]/u', '_', $nom) ?? 'document';
-        $nom = trim($nom);
-
-        return mb_substr($nom === '' ? 'document' : $nom, 0, 200);
     }
 
     /**

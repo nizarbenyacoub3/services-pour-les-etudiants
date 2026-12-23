@@ -6,8 +6,9 @@ $classesStatut = [
 ];
 
 $libellesAction = [
-    'ACCEPTATION_DEMANDE'  => 'Acceptation de la demande',
-    'REFUS_DEMANDE'        => 'Refus de la demande',
+    'ACCEPTATION_DEMANDE'    => 'Acceptation de la demande',
+    'REFUS_DEMANDE'          => 'Refus de la demande',
+    'GENERATION_DOCUMENT'    => 'Génération du document',
     'TELEVERSEMENT_DOCUMENT' => 'Téléversement du document',
 ];
 
@@ -66,6 +67,14 @@ $enAttente = $demande['statut'] === 'EN_ATTENTE';
                     <?= $demande['filiere'] ? e($demande['filiere']) : 'Filière non renseignée' ?>
                     <?= $demande['niveau'] ? ' &middot; ' . e($demande['niveau']) : '' ?>
                 </p>
+                <?php if (!empty($demande['cne'])): ?>
+                    <p class="mb-0 small text-muted">
+                        CNE <?= e($demande['cne']) ?>
+                        <?= !empty($demande['date_naissance'])
+                            ? ' &middot; né(e) le ' . e(date('d/m/Y', strtotime($demande['date_naissance'])))
+                            : '' ?>
+                    </p>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -104,23 +113,23 @@ $enAttente = $demande['statut'] === 'EN_ATTENTE';
                        href="<?= e(url('/admin/demandes/document')) ?>?id=<?= (int) $demande['id'] ?>"
                        target="_blank" rel="noopener">Consulter le document</a>
                 <?php else: ?>
-                    <p class="text-muted mb-0">Aucun document joint.</p>
+                    <p class="text-muted mb-0">Aucun document généré pour le moment.</p>
                 <?php endif; ?>
 
                 <?php if ($enAttente): ?>
                     <hr>
-                    <h6>Joindre / remplacer le document</h6>
-                    <form method="post" action="<?= e(url('/admin/demandes/televerser')) ?>" enctype="multipart/form-data">
+                    <h6><?= $document !== null ? 'Régénérer le document' : 'Générer le document' ?></h6>
+                    <p class="small text-muted">
+                        Le document est construit à partir du dossier de l'étudiant
+                        (notes, filière et informations de la demande).
+                    </p>
+                    <form method="post" action="<?= e(url('/admin/demandes/generer')) ?>">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="id" value="<?= (int) $demande['id'] ?>">
-
-                        <div class="form-group mb-2">
-                            <input type="file" class="form-control-file" id="document" name="document"
-                                   accept=".pdf,.jpg,.jpeg,.png,.docx" required>
-                            <small class="form-text text-muted">PDF, JPG, PNG ou DOCX — 10 Mo maximum.</small>
-                        </div>
-
-                        <button type="submit" class="btn btn-secondary btn-sm">Téléverser</button>
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-file-pdf"></i>
+                            <?= $document !== null ? 'Régénérer le document' : 'Générer le document' ?>
+                        </button>
                     </form>
                 <?php endif; ?>
             </div>

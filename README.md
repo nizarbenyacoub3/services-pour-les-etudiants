@@ -25,9 +25,10 @@ consultation des informations, demandes en ligne, suivi des traitements, etc.
 
 ## Prérequis
 
-- PHP >= 8.1
+- PHP >= 8.1 avec les extensions `pdo_mysql`, `mbstring`, `iconv` et `fileinfo`
 - MySQL / MariaDB
 - Un serveur web local (Apache) ou `php -S localhost:8000`
+- Aucune dépendance externe pour les PDF (la bibliothèque FPDF est fournie dans `src/Lib/fpdf`)
 
 ## Installation
 
@@ -62,20 +63,67 @@ L'application est alors accessible sur http://localhost:8000
 
 Les autres étudiants de test sont dans `sql/seed.sql` (domaine `@etu.uae.ac.ma`).
 
+### Données de démonstration pré-chargées
+
+`sql/seed.sql` contient un scénario complet prêt pour la présentation :
+
+- 10 étudiants (CNE, date et lieu de naissance, filière, niveau) et 240 notes sur
+  `2025-2026` et `2026-2027` ; règle de validation : **10/20 en années
+  préparatoires** (1ère et 2ème année), **12/20 en cycle ingénieur** (3ème,
+  4ème et 5ème année) ;
+- 8 demandes : 4 en attente (une par type), 3 acceptées avec PDF généré dans
+  `uploads/demandes/demo/` et 1 refusée avec motif ;
+- 3 réclamations : 1 en attente, 1 en cours, 1 traitée avec réponse ;
+- notifications et journal des actions renseignés.
+
+Les captures d'écran et le détail des workflows par acteur (étudiant,
+administrateur) sont dans le dossier [`screenshots/`](screenshots/README.md).
+
 ## Parcours public implémenté
 
 | URL | Description |
 | --- | --- |
 | `/` | Accueil : demande, suivi, réclamation |
-| `/demande` | Formulaire d'identification (email, Apogée, CIN) |
-| `/demande/document` | Choix du type de document et champs complémentaires |
+| `/demande` | Formulaire unique : identification (email, Apogée, CIN), type de document et champs complémentaires |
 | `/demande/succes` | Confirmation et numéro de suivi `DEM-AAAAMMJJ-NNNNN` |
 | `/suivi` | Suivi d'une demande par numéro de suivi + email (statut, motif si refus) |
+| `/suivi/document` | Téléchargement du document généré (demande acceptée, après consultation dans la même session) |
 | `/reclamation` | Dépôt d'une réclamation (email, n° de suivi facultatif, motif, description) |
 | `/reclamation/succes` | Confirmation et référence `REC-AAAAMMJJ-NNNNN` |
 
 Les champs complémentaires par type de document sont définis dans
-`config/documents.php` (point P-02 à confirmer avec l'administration).
+`config/documents.php` (point P-02 à confirmer avec l'administration) :
+
+- **Année universitaire** : liste déroulante de `2019-2020` à `2026-2027` ;
+- **Attestation de réussite** : seule l'année est demandée, la moyenne générale est
+  calculée depuis les notes du dossier (table `note`) ; la décision du jury
+  applique le seuil de validation du cycle (10/20 en année préparatoire, 12/20 en
+  cycle ingénieur) ;
+- **Relevé de notes** : année universitaire + semestre ;
+- **Convention de stage** : entreprise, date de début et date de fin.
+
+Les étudiants de démonstration disposent d'un CNE, d'une date et d'un lieu de naissance,
+et de notes pour les années `2025-2026` et `2026-2027`.
+
+## Administration : demandes et historique
+
+| URL | Description |
+| --- | --- |
+| `/admin/demandes` | Demandes **en attente** uniquement, filtre par type de document |
+| `/admin/demandes/detail?id=N` | Fiche détaillée, document à envoyer, acceptation / refus, journal |
+| `/admin/historique` | Demandes traitées (acceptées ou refusées) avec recherche multicritère |
+
+Dès qu'une demande est acceptée ou refusée, elle quitte la page **Demandes** et passe
+dans **Historique** ; sa fiche reste consultable en lecture seule depuis l'historique.
+
+Le document à envoyer n'est plus téléversé : l'administrateur clique sur
+**Générer le document** et le PDF est construit à partir du dossier de l'étudiant
+(attestation de scolarité, attestation de réussite, relevé de notes ou convention de
+stage), enregistré dans `uploads/demandes/{id}/`, signé et cacheté (images
+`public/assets/img/signature.png` et `cachet.png`), puis joint à l'email d'acceptation.
+L'étudiant peut aussi le télécharger depuis la page `/suivi` lorsque sa demande est
+acceptée. Le document peut être régénéré tant que la demande est en attente ; chaque
+génération est tracée dans le journal des actions (`GENERATION_DOCUMENT`).
 
 ## Administration : réclamations
 
@@ -169,11 +217,13 @@ sous-dossier XAMPP compris. `APP_URL` n'est utilisé que pour les emails envoyé
 ├── src/                    # Code applicatif (namespace App\)
 │   ├── Controller/         # Contrôleurs
 │   ├── Model/              # Entités / modèles
+│   ├── Lib/fpdf/           # Bibliothèque FPDF (génération des PDF)
 │   ├── Repository/         # Accès aux données
-│   └── Service/            # Logique métier
+│   └── Service/            # Logique métier (dont DocumentGeneratorService)
 ├── views/                  # Gabarits PHP (layout + pages)
 ├── tools/
-│   └── creer-admin.php     # Création / réinitialisation d'un compte admin (E5-1)
+│   ├── creer-admin.php     # Création / réinitialisation d'un compte admin (E5-1)
+│   └── tester-email.php    # Test de la configuration MAIL_* (E10-1)
 ├── sql/
 │   ├── schema.sql          # Création de la base et des tables
 │   └── seed.sql            # Données de test

@@ -5,7 +5,6 @@ $classesStatut = [
     'REFUSEE'    => 'danger',
 ];
 
-$statutFiltre = (string) ($filtres['statut'] ?? '');
 $typeFiltre = (int) ($filtres['type_document_id'] ?? 0);
 
 $parametresPage = $_GET;
@@ -17,8 +16,8 @@ $lienPage = static function (int $numero) use ($queryPage): string {
 };
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
-    <h1 class="h4 mb-0">Demandes</h1>
-    <span class="text-muted small"><?= (int) $total ?> demande(s) au total</span>
+    <h1 class="h4 mb-0">Demandes en attente</h1>
+    <span class="text-muted small"><?= (int) $total ?> demande(s) en attente</span>
 </div>
 
 <form method="get" action="<?= e(url('/admin/demandes')) ?>" class="form-inline mb-3">
@@ -28,16 +27,6 @@ $lienPage = static function (int $numero) use ($queryPage): string {
         <?php foreach ($types as $type): ?>
             <option value="<?= (int) $type['id'] ?>" <?= $typeFiltre === (int) $type['id'] ? 'selected' : '' ?>>
                 <?= e($type['libelle']) ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
-
-    <label class="mr-2" for="statut">Statut</label>
-    <select class="form-control form-control-sm mr-3 mb-1" id="statut" name="statut">
-        <option value="">Tous les statuts</option>
-        <?php foreach ($statuts as $code => $libelle): ?>
-            <option value="<?= e($code) ?>" <?= $statutFiltre === $code ? 'selected' : '' ?>>
-                <?= e($libelle) ?>
             </option>
         <?php endforeach; ?>
     </select>

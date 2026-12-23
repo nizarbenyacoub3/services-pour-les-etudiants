@@ -17,6 +17,9 @@ composer.phar
 # Fichiers uploadés par les utilisateurs
 /uploads/*
 !/uploads/.gitkeep
+!/uploads/demandes/
+/uploads/demandes/*
+!/uploads/demandes/demo/
 
 # IDE / éditeurs
 .idea/
