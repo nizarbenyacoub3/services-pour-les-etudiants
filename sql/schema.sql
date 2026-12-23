@@ -22,6 +22,7 @@ DROP TABLE IF EXISTS information_complementaire;
 DROP TABLE IF EXISTS demande;
 DROP TABLE IF EXISTS type_document;
 DROP TABLE IF EXISTS administrateur;
+DROP TABLE IF EXISTS note;
 DROP TABLE IF EXISTS etudiant;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -34,15 +35,41 @@ CREATE TABLE etudiant (
     email          VARCHAR(255) NOT NULL,
     numero_apogee  VARCHAR(20)  NOT NULL,
     cin            VARCHAR(20)  NOT NULL,
+    cne            VARCHAR(20)  DEFAULT NULL,
     nom            VARCHAR(100) NOT NULL,
     prenom         VARCHAR(100) NOT NULL,
+    date_naissance DATE         DEFAULT NULL,
+    lieu_naissance VARCHAR(100) DEFAULT NULL,
     filiere        VARCHAR(100) DEFAULT NULL,
     niveau         VARCHAR(50)  DEFAULT NULL,
     cree_le        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_etudiant_email (email),
     UNIQUE KEY uq_etudiant_apogee (numero_apogee),
-    UNIQUE KEY uq_etudiant_cin (cin)
+    UNIQUE KEY uq_etudiant_cin (cin),
+    UNIQUE KEY uq_etudiant_cne (cne)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Notes et resultats par module (utilises pour le releve de notes,
+-- l'attestation de reussite et le calcul de la moyenne generale)
+-- ---------------------------------------------------------------------
+CREATE TABLE note (
+    id                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    etudiant_id         INT UNSIGNED NOT NULL,
+    annee_universitaire VARCHAR(9)   NOT NULL,
+    semestre            ENUM('S1', 'S2', 'S3', 'S4', 'S5', 'S6') NOT NULL,
+    module              VARCHAR(150) NOT NULL,
+    note                DECIMAL(4,2) NOT NULL,
+    bareme              DECIMAL(4,2) NOT NULL DEFAULT 20.00,
+    resultat            ENUM('VALIDE', 'NON_VALIDE') NOT NULL,
+    session             VARCHAR(30)  NOT NULL DEFAULT 'Session 1',
+    points_jury         SMALLINT UNSIGNED DEFAULT NULL,
+    PRIMARY KEY (id),
+    KEY idx_note_etudiant_annee (etudiant_id, annee_universitaire, semestre),
+    CONSTRAINT fk_note_etudiant
+        FOREIGN KEY (etudiant_id) REFERENCES etudiant (id)
+        ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
