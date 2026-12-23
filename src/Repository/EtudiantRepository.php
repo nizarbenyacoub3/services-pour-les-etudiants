@@ -23,7 +23,8 @@ class EtudiantRepository
      */
     public function trouverParIdentifiants(string $email, string $numeroApogee, string $cin): ?array
     {
-        $sql = 'SELECT id, email, numero_apogee, cin, nom, prenom, filiere, niveau
+        $sql = 'SELECT id, email, numero_apogee, cin, cne, nom, prenom,
+                       date_naissance, lieu_naissance, filiere, niveau
                 FROM etudiant
                 WHERE email = :email
                   AND numero_apogee = :numero_apogee
@@ -57,7 +58,8 @@ class EtudiantRepository
     public function trouverParId(int $id): ?array
     {
         $requete = $this->pdo->prepare(
-            'SELECT id, email, numero_apogee, cin, nom, prenom, filiere, niveau
+            'SELECT id, email, numero_apogee, cin, cne, nom, prenom,
+                    date_naissance, lieu_naissance, filiere, niveau
              FROM etudiant WHERE id = :id LIMIT 1'
         );
         $requete->execute(['id' => $id]);

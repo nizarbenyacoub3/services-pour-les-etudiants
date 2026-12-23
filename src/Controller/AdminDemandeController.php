@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Service\DemandeAdminService;
+use App\Service\DocumentGeneratorService;
 
 /**
  * Traitement des demandes par l'administration (E7 : EF-29 a EF-37).
@@ -13,14 +14,18 @@ use App\Service\DemandeAdminService;
 class AdminDemandeController
 {
     private DemandeAdminService $service;
+    private DocumentGeneratorService $generateur;
 
-    public function __construct(?DemandeAdminService $service = null)
-    {
+    public function __construct(
+        ?DemandeAdminService $service = null,
+        ?DocumentGeneratorService $generateur = null
+    ) {
         $this->service = $service ?? new DemandeAdminService();
+        $this->generateur = $generateur ?? new DocumentGeneratorService();
     }
 
     /**
-     * Liste paginee avec filtres statut/type (EF-29, EF-30, RG-20).
+     * Liste paginee des demandes en attente, filtre par type (EF-29, EF-30, RG-20).
      */
     public function liste(): void
     {
@@ -36,7 +41,6 @@ class AdminDemandeController
             'pages'     => $resultat['pages'],
             'parPage'   => $resultat['parPage'],
             'filtres'   => $resultat['filtres'],
-            'statuts'   => DemandeAdminService::STATUTS,
             'types'     => $this->service->typesDocuments(),
         ]);
     }
@@ -69,9 +73,10 @@ class AdminDemandeController
     }
 
     /**
-     * Televersement du document a envoyer (EF-32, RG-21).
+     * Generation du document a envoyer (EF-32) : attestation, releve de notes
+     * ou convention de stage, construit a partir du dossier de l'etudiant.
      */
-    public function televerser(): void
+    public function generer(): void
     {
         $admin = $this->exigerAdmin();
         $id = (int) ($_POST['id'] ?? 0);
@@ -81,12 +86,12 @@ class AdminDemandeController
             redirect($this->urlDetail($id));
         }
 
-        $resultat = $this->service->televerser($id, (int) $admin['id'], $_FILES['document'] ?? []);
+        $resultat = $this->generateur->generer($id, (int) $admin['id']);
 
         if ($resultat['ok']) {
-            flash('success', 'Document enregistré. Vous pouvez le consulter avant validation.');
+            flash('success', 'Document généré. Vous pouvez le consulter avant validation.');
         } else {
-            flash('danger', $resultat['erreur'] ?? 'Téléversement impossible.');
+            flash('danger', $resultat['erreur'] ?? 'Génération impossible.');
         }
 
         redirect($this->urlDetail($id));
@@ -141,7 +146,7 @@ class AdminDemandeController
             flash('warning', 'Demande acceptée, mais l\'email n\'a pas pu être envoyé (erreur journalisée).');
         }
 
-        redirect($this->urlDetail($id));
+        redirect('/admin/demandes');
     }
 
     /**
@@ -180,7 +185,7 @@ class AdminDemandeController
             flash('warning', 'Demande refusée, mais l\'email n\'a pas pu être envoyé (erreur journalisée).');
         }
 
-        redirect($this->urlDetail($id));
+        redirect('/admin/demandes');
     }
 
     /**

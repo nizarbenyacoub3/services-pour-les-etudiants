@@ -244,20 +244,17 @@ class DemandeRepository
 
     private function conditionsListeAdmin(array $filtres): array
     {
-        $conditions = [];
+        // La page « Demandes » ne montre que les demandes en attente :
+        // une demande traitee (acceptee ou refusee) passe dans l'historique.
+        $conditions = ["d.statut = 'EN_ATTENTE'"];
         $parametres = [];
-
-        if (!empty($filtres['statut'])) {
-            $conditions[] = 'd.statut = :statut';
-            $parametres['statut'] = $filtres['statut'];
-        }
 
         if (!empty($filtres['type_document_id'])) {
             $conditions[] = 'd.type_document_id = :type_document_id';
             $parametres['type_document_id'] = (int) $filtres['type_document_id'];
         }
 
-        return [$conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions), $parametres];
+        return [' WHERE ' . implode(' AND ', $conditions), $parametres];
     }
 
     /**
@@ -266,10 +263,11 @@ class DemandeRepository
     public function trouverDetailPourAdmin(int $id): ?array
     {
         $requete = $this->pdo->prepare(
-            'SELECT d.id, d.numero_suivi, d.date_soumission, d.statut, d.motif_refus,
+            'SELECT d.id, d.etudiant_id, d.numero_suivi, d.date_soumission, d.statut, d.motif_refus,
                     d.date_traitement, d.administrateur_id,
                     t.libelle AS type_document, t.code AS type_code,
-                    e.nom, e.prenom, e.email, e.numero_apogee, e.cin, e.filiere, e.niveau,
+                    e.nom, e.prenom, e.email, e.numero_apogee, e.cin, e.cne,
+                    e.date_naissance, e.lieu_naissance, e.filiere, e.niveau,
                     a.nom AS administrateur_nom
              FROM demande d
              INNER JOIN etudiant e ON e.id = d.etudiant_id
