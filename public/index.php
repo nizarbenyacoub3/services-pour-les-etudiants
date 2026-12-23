@@ -47,9 +47,7 @@ $routes = [
     'GET' => [
         '/'                 => [PageController::class, 'accueil'],
         '/demande'          => [DemandeController::class, 'formulaire'],
-        '/demande/document' => [DemandeController::class, 'document'],
         '/demande/succes'   => [DemandeController::class, 'succes'],
-        '/demande/annuler'  => [DemandeController::class, 'annuler'],
         '/suivi'            => [SuiviController::class, 'formulaire'],
 
         '/reclamation'        => [ReclamationController::class, 'formulaire'],
@@ -68,7 +66,6 @@ $routes = [
         '/admin/reclamations/detail' => [AdminReclamationController::class, 'detail'],
     ],
     'POST' => [
-        '/demande/verifier'    => [DemandeController::class, 'verifier'],
         '/demande/enregistrer' => [DemandeController::class, 'enregistrer'],
         '/suivi'               => [SuiviController::class, 'rechercher'],
         '/reclamation'         => [ReclamationController::class, 'enregistrer'],
@@ -76,7 +73,7 @@ $routes = [
         '/admin/login'  => [AdminAuthController::class, 'connexion'],
         '/admin/logout' => [AdminAuthController::class, 'deconnexion'],
 
-        '/admin/demandes/televerser' => [AdminDemandeController::class, 'televerser'],
+        '/admin/demandes/generer'    => [AdminDemandeController::class, 'generer'],
         '/admin/demandes/accepter'   => [AdminDemandeController::class, 'accepter'],
         '/admin/demandes/refuser'    => [AdminDemandeController::class, 'refuser'],
 

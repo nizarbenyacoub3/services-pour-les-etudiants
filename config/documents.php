@@ -4,47 +4,38 @@ declare(strict_types=1);
 /**
  * Champs complementaires par type de document (EF-06, RG-03).
  *
- * La liste exacte reste a confirmer avec l'administration (point P-02) ;
- * ces valeurs servent de base de travail.
+ * L'annee universitaire est choisie dans une liste (2019-2020 a 2026-2027).
+ * La moyenne generale n'est plus saisie par l'etudiant : elle est calculee
+ * a partir des notes enregistrees dans la table `note`.
  */
+
+$annees = [];
+
+for ($annee = 2019; $annee <= 2026; $annee++) {
+    $libelle = $annee . '-' . ($annee + 1);
+    $annees[$libelle] = $libelle;
+}
+
+$champAnnee = [
+    'nom'     => 'annee_universitaire',
+    'libelle' => 'Année universitaire',
+    'type'    => 'select',
+    'requis'  => true,
+    'options' => $annees,
+];
 
 return [
     'SCOLARITE' => [
-        'champs' => [
-            [
-                'nom'         => 'annee_universitaire',
-                'libelle'     => 'Année universitaire',
-                'type'        => 'text',
-                'requis'      => true,
-                'placeholder' => '2025-2026',
-            ],
-        ],
+        'champs' => [$champAnnee],
     ],
 
     'REUSSITE' => [
-        'champs' => [
-            [
-                'nom'         => 'annee_universitaire',
-                'libelle'     => 'Année universitaire',
-                'type'        => 'text',
-                'requis'      => true,
-                'placeholder' => '2025-2026',
-            ],
-            [
-                'nom'         => 'moyenne',
-                'libelle'     => 'Moyenne générale',
-                'type'        => 'number',
-                'requis'      => true,
-                'min'         => '0',
-                'max'         => '20',
-                'step'        => '0.01',
-                'placeholder' => '14.50',
-            ],
-        ],
+        'champs' => [$champAnnee],
     ],
 
     'RELEVE' => [
         'champs' => [
+            $champAnnee,
             [
                 'nom'     => 'semestre',
                 'libelle' => 'Semestre',
@@ -58,13 +49,6 @@ return [
                     'S5' => 'Semestre 5',
                     'S6' => 'Semestre 6',
                 ],
-            ],
-            [
-                'nom'         => 'annee_universitaire',
-                'libelle'     => 'Année universitaire',
-                'type'        => 'text',
-                'requis'      => true,
-                'placeholder' => '2025-2026',
             ],
         ],
     ],

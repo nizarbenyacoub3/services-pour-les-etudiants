@@ -3,21 +3,40 @@ $typeSelectionne = (int) old('type_document_id', (string) ($types[0]['id'] ?? 0)
 ?>
 <div class="row justify-content-center">
     <div class="col-md-8">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div class="text-muted small">
-                <?= e($etudiant['prenom'] . ' ' . $etudiant['nom']) ?>
-                &middot; <?= e($etudiant['email']) ?>
-            </div>
-            <a href="<?= e(url('/demande/annuler')) ?>" class="small">Changer d'étudiant</a>
-        </div>
-
         <div class="card">
-            <div class="card-header">Choix du document</div>
+            <div class="card-header">Demande de document</div>
             <div class="card-body">
                 <form method="post" action="<?= e(url('/demande/enregistrer')) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
-                    <p class="font-weight-bold mb-2">Type de document</p>
+                    <h6 class="mb-3">Identification de l'étudiant</h6>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-5">
+                            <label for="email">Adresse email universitaire</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   value="<?= e(old('email')) ?>" required>
+                            <small class="form-text text-muted">prenom.nom@etu.uae.ac.ma</small>
+                        </div>
+
+                        <div class="form-group col-md-3">
+                            <label for="numero_apogee">Numéro Apogée</label>
+                            <input type="text" class="form-control" id="numero_apogee" name="numero_apogee"
+                                   value="<?= e(old('numero_apogee')) ?>" maxlength="8" required>
+                            <small class="form-text text-muted">8 chiffres</small>
+                        </div>
+
+                        <div class="form-group col-md-4">
+                            <label for="cin">CIN</label>
+                            <input type="text" class="form-control" id="cin" name="cin"
+                                   value="<?= e(old('cin')) ?>" maxlength="8" required>
+                            <small class="form-text text-muted">Ex. AB123456</small>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="mb-3">Choix du document</h6>
 
                     <?php foreach ($types as $type): ?>
                         <div class="custom-control custom-radio mb-2">
@@ -70,8 +89,8 @@ $typeSelectionne = (int) old('type_document_id', (string) ($types[0]['id'] ?? 0)
                         </div>
                     <?php endforeach; ?>
 
-                    <button type="submit" class="btn btn-primary">Envoyer la demande</button>
-                    <a href="<?= e(url('/')) ?>" class="btn btn-link">Annuler</a>
+                    <button type="submit" class="btn btn-primary mt-2">Envoyer la demande</button>
+                    <a href="<?= e(url('/')) ?>" class="btn btn-link mt-2">Annuler</a>
                 </form>
             </div>
         </div>
