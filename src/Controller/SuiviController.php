@@ -67,12 +67,46 @@ class SuiviController
 
         if ($resultat === null) {
             // Meme message pour un numero inexistant et un email qui ne correspond pas (RG-12).
+            unset($_SESSION['suivi_document_id']);
             flash('danger', 'Aucune demande ne correspond à ces informations.');
             redirect('/suivi');
         }
 
         $_SESSION['suivi_resultat'] = $resultat;
+        // Autorise le telechargement du document sur la page de suivi (meme session).
+        $_SESSION['suivi_document_id'] = (int) $resultat['demande_id'];
 
         redirect('/suivi');
+    }
+
+    /**
+     * Telechargement du document genere, uniquement pour une demande acceptee
+     * prealablement consultee dans la meme session.
+     */
+    public function document(): void
+    {
+        $demandeId = (int) ($_SESSION['suivi_document_id'] ?? 0);
+
+        if ($demandeId <= 0) {
+            flash('warning', 'Veuillez d\'abord consulter votre demande avec votre numéro de suivi et votre email.');
+            redirect('/suivi');
+        }
+
+        $document = $this->service->documentPourSuivi($demandeId);
+
+        if ($document === null) {
+            flash('warning', 'Aucun document n\'est disponible pour cette demande.');
+            redirect('/suivi');
+        }
+
+        $nom = str_replace(["\r", "\n", '"'], '', $document['nom_fichier']);
+
+        header('Content-Type: ' . ($document['type_mime'] ?: 'application/pdf'));
+        header('Content-Length: ' . (string) filesize($document['chemin_absolu']));
+        header('Content-Disposition: attachment; filename="' . $nom . '"');
+        header('X-Content-Type-Options: nosniff');
+
+        readfile($document['chemin_absolu']);
+        exit;
     }
 }

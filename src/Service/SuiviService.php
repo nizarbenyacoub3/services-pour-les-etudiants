@@ -17,10 +17,12 @@ class SuiviService
     ];
 
     private DemandeRepository $demandes;
+    private string $racineProjet;
 
     public function __construct(?DemandeRepository $demandes = null)
     {
         $this->demandes = $demandes ?? new DemandeRepository();
+        $this->racineProjet = dirname(__DIR__, 2);
     }
 
     /**
@@ -65,14 +67,79 @@ class SuiviService
             return null;
         }
 
+        $demandeId = (int) $demande['id'];
+        $documentDisponible = false;
+
+        // Le document n'est telechargeable depuis le suivi que si la demande est acceptee.
+        if ($demande['statut'] === 'ACCEPTEE') {
+            $document = $this->demandes->documentDeLaDemande($demandeId);
+
+            if ($document !== null) {
+                $documentDisponible = $this->cheminDocumentValide($document['chemin_stockage']) !== null;
+            }
+        }
+
         return [
-            'numero_suivi'    => $demande['numero_suivi'],
-            'type_document'   => $demande['type_document'],
-            'date_soumission' => $demande['date_soumission'],
-            'date_traitement' => $demande['date_traitement'],
-            'statut'          => $demande['statut'],
-            'statut_libelle'  => self::LIBELLES_STATUT[$demande['statut']] ?? $demande['statut'],
-            'motif_refus'     => $demande['statut'] === 'REFUSEE' ? $demande['motif_refus'] : null,
+            'demande_id'           => $demandeId,
+            'numero_suivi'         => $demande['numero_suivi'],
+            'type_document'        => $demande['type_document'],
+            'date_soumission'      => $demande['date_soumission'],
+            'date_traitement'      => $demande['date_traitement'],
+            'statut'               => $demande['statut'],
+            'statut_libelle'       => self::LIBELLES_STATUT[$demande['statut']] ?? $demande['statut'],
+            'motif_refus'          => $demande['statut'] === 'REFUSEE' ? $demande['motif_refus'] : null,
+            'document_disponible'  => $documentDisponible,
         ];
+    }
+
+    /**
+     * Document d'une demande acceptee, pour telechargement depuis la page de suivi.
+     * Retourne null si la demande n'est pas acceptee ou si le fichier est absent.
+     */
+    public function documentPourSuivi(int $demandeId): ?array
+    {
+        $demande = $this->demandes->trouverDetailPourAdmin($demandeId);
+
+        if ($demande === null || $demande['statut'] !== 'ACCEPTEE') {
+            return null;
+        }
+
+        $document = $this->demandes->documentDeLaDemande($demandeId);
+
+        if ($document === null) {
+            return null;
+        }
+
+        $chemin = $this->cheminDocumentValide($document['chemin_stockage']);
+
+        if ($chemin === null) {
+            return null;
+        }
+
+        $document['chemin_absolu'] = $chemin;
+
+        return $document;
+    }
+
+    private function cheminDocumentValide(string $cheminStockage): ?string
+    {
+        $cheminStockage = trim($cheminStockage);
+
+        if ($cheminStockage === '') {
+            return null;
+        }
+
+        $chemin = is_file($cheminStockage)
+            ? $cheminStockage
+            : $this->racineProjet . '/' . ltrim(str_replace('\\', '/', $cheminStockage), '/');
+
+        $reel = realpath($chemin);
+        $base = realpath($this->racineProjet . '/uploads');
+
+        if ($reel === false || !is_file($reel) || $base === false) {
+            return null;
+        }
+
+        return strpos($reel, $base) === 0 ? $reel : null;
     }
 }

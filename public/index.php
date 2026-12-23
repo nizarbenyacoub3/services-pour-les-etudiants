@@ -49,6 +49,7 @@ $routes = [
         '/demande'          => [DemandeController::class, 'formulaire'],
         '/demande/succes'   => [DemandeController::class, 'succes'],
         '/suivi'            => [SuiviController::class, 'formulaire'],
+        '/suivi/document'   => [SuiviController::class, 'document'],
 
         '/reclamation'        => [ReclamationController::class, 'formulaire'],
         '/reclamation/succes' => [ReclamationController::class, 'succes'],

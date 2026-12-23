@@ -78,6 +78,15 @@ $classesStatut = [
                             Votre demande est en cours d'examen par le service de scolarité.
                             Vous serez informé(e) par email dès qu'elle sera traitée.
                         </p>
+                    <?php elseif (!empty($resultat['document_disponible'])): ?>
+                        <div class="mt-3">
+                            <a href="<?= e(url('/suivi/document')) ?>" class="btn btn-success btn-sm">
+                                <i class="fas fa-download"></i> Télécharger le document
+                            </a>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">
+                            Le document vous a également été envoyé par email.
+                        </p>
                     <?php else: ?>
                         <p class="small text-muted mt-3 mb-0">
                             Le document vous a été transmis par email.

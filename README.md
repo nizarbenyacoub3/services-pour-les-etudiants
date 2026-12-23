@@ -71,6 +71,7 @@ Les autres étudiants de test sont dans `sql/seed.sql` (domaine `@etu.uae.ac.ma`
 | `/demande` | Formulaire unique : identification (email, Apogée, CIN), type de document et champs complémentaires |
 | `/demande/succes` | Confirmation et numéro de suivi `DEM-AAAAMMJJ-NNNNN` |
 | `/suivi` | Suivi d'une demande par numéro de suivi + email (statut, motif si refus) |
+| `/suivi/document` | Téléchargement du document généré (demande acceptée, après consultation dans la même session) |
 | `/reclamation` | Dépôt d'une réclamation (email, n° de suivi facultatif, motif, description) |
 | `/reclamation/succes` | Confirmation et référence `REC-AAAAMMJJ-NNNNN` |
 
@@ -100,9 +101,11 @@ dans **Historique** ; sa fiche reste consultable en lecture seule depuis l'histo
 Le document à envoyer n'est plus téléversé : l'administrateur clique sur
 **Générer le document** et le PDF est construit à partir du dossier de l'étudiant
 (attestation de scolarité, attestation de réussite, relevé de notes ou convention de
-stage), enregistré dans `uploads/demandes/{id}/` puis joint à l'email d'acceptation.
-Le document peut être régénéré tant que la demande est en attente ; chaque génération
-est tracée dans le journal des actions (`GENERATION_DOCUMENT`).
+stage), enregistré dans `uploads/demandes/{id}/`, signé et cacheté (images
+`public/assets/img/signature.png` et `cachet.png`), puis joint à l'email d'acceptation.
+L'étudiant peut aussi le télécharger depuis la page `/suivi` lorsque sa demande est
+acceptée. Le document peut être régénéré tant que la demande est en attente ; chaque
+génération est tracée dans le journal des actions (`GENERATION_DOCUMENT`).
 
 ## Administration : réclamations
 

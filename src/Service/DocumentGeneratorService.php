@@ -270,21 +270,43 @@ class DocumentGeneratorService
         $pdf->Ln(3);
     }
 
-    private function piedDocument(PdfDocument $pdf, string $mention): void
+    private function piedDocument(PdfDocument $pdf, string $mention, bool $avecSignature = true): void
     {
-        $pdf->SetY(-42);
+        if ($avecSignature) {
+            $this->imagesSignature($pdf, 228);
+        }
+
+        $pdf->SetY(252);
         $pdf->SetTextColor(20, 20, 20);
         $pdf->SetFont('Helvetica', '', 9.5);
         $pdf->Cell(0, 5, 'Fait à ' . self::VILLE . ', le ' . date('d/m/Y'), 0, 1, 'L');
 
-        $pdf->Ln(1);
         $pdf->SetFont('Helvetica', 'B', 9.5);
-        $pdf->Cell(0, 5, 'Le Directeur', 0, 1, 'R');
+        $pdf->SetX(125);
+        $pdf->Cell(70, 5, 'Le Directeur', 0, 1, 'R');
 
-        $pdf->Ln(3);
+        $pdf->Ln(1);
+        $pdf->SetX(15);
         $pdf->SetFont('Helvetica', 'I', 7.5);
         $pdf->SetTextColor(100, 100, 100);
-        $pdf->MultiCell(0, 4, $mention, 0, 'C');
+        $pdf->MultiCell(180, 4, $mention, 0, 'C');
+    }
+
+    /**
+     * Cachet de l'ecole et signature du Directeur (images PNG dans public/assets/img).
+     */
+    private function imagesSignature(PdfDocument $pdf, float $y): void
+    {
+        $cachet = $this->racineProjet . '/public/assets/img/cachet.png';
+        $signature = $this->racineProjet . '/public/assets/img/signature.png';
+
+        if (is_file($cachet)) {
+            $pdf->Image($cachet, 99, $y, 30, 30, 'PNG');
+        }
+
+        if (is_file($signature)) {
+            $pdf->Image($signature, 123, $y + 2, 48, 0, 'PNG');
+        }
     }
 
     // ------------------------------------------------------------------
@@ -426,8 +448,19 @@ class DocumentGeneratorService
         $this->article($pdf, 'Article 4 — Obligations du stagiaire',
             'Le stagiaire s\'engage à respecter le règlement intérieur de l\'Organisme d\'accueil ainsi que les règles de confidentialité.');
 
-        // Signatures
-        $pdf->SetY(-68);
+        // Signatures : cachet et signature du Directeur au-dessus de la colonne Etablissement
+        $cachet = $this->racineProjet . '/public/assets/img/cachet.png';
+        $signature = $this->racineProjet . '/public/assets/img/signature.png';
+
+        if (is_file($cachet)) {
+            $pdf->Image($cachet, 153, 196, 24, 24, 'PNG');
+        }
+
+        if (is_file($signature)) {
+            $pdf->Image($signature, 143, 200, 42, 0, 'PNG');
+        }
+
+        $pdf->SetY(-66);
         $pdf->SetFont('Helvetica', 'B', 9.5);
         $pdf->SetTextColor(20, 20, 20);
         $pdf->Cell(60, 5, 'L\'Étudiant(e)', 0, 0, 'C');
@@ -439,7 +472,7 @@ class DocumentGeneratorService
         $pdf->Cell(60, 5, 'Cachet et signature', 0, 0, 'C');
         $pdf->Cell(60, 5, 'Le Directeur', 0, 1, 'C');
 
-        $this->piedDocument($pdf, 'Convention à établir en trois exemplaires originaux.');
+        $this->piedDocument($pdf, 'Convention à établir en trois exemplaires originaux.', false);
 
         return $pdf;
     }
