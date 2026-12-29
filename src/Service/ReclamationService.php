@@ -68,8 +68,8 @@ class ReclamationService
 
         if ($email === '') {
             $erreurs[] = 'Veuillez saisir votre adresse email universitaire.';
-        } elseif (!preg_match('/^[a-z0-9._%+\-]+@etu\.uae\.ac\.ma$/', $email)) {
-            $erreurs[] = 'Adresse email invalide : utilisez votre adresse @etu.uae.ac.ma.';
+        } elseif (!email_institutionnel_valide($email)) {
+            $erreurs[] = 'Adresse email invalide : utilisez votre adresse ' . domaines_email_autorises() . '.';
         }
 
         if ($numero !== '' && !preg_match('/^DEM-[0-9]{8}-[0-9]{5}$/', $numero)) {

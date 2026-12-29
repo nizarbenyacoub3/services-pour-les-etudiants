@@ -64,6 +64,12 @@ function config(string $key, mixed $default = null): mixed
                 'from_address' => $_ENV['MAIL_FROM_ADDRESS'] ?? 'no-reply@uae.ac.ma',
                 'from_name'    => $_ENV['MAIL_FROM_NAME'] ?? 'Service de scolarité',
                 'timeout'      => (int) ($_ENV['MAIL_TIMEOUT'] ?? 15),
+                // Domaines acceptes pour l'adresse email de l'etudiant (EF-02, RG-04).
+                // Par defaut : uniquement le domaine institutionnel.
+                'allowed_domains' => array_values(array_filter(array_map(
+                    static fn (string $d): string => strtolower(trim($d)),
+                    explode(',', (string) ($_ENV['MAIL_ALLOWED_DOMAINS'] ?? 'etu.uae.ac.ma'))
+                ))) ?: ['etu.uae.ac.ma'],
             ],
         ];
     }
