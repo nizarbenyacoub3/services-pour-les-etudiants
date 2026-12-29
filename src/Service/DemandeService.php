@@ -48,8 +48,8 @@ class DemandeService
             $erreurs[] = 'Veuillez remplir les trois champs.';
         }
 
-        if ($email !== '' && !preg_match('/^[a-z0-9._%+\-]+@etu\.uae\.ac\.ma$/', $email)) {
-            $erreurs[] = 'Adresse email invalide : utilisez votre adresse @etu.uae.ac.ma.';
+        if ($email !== '' && !email_institutionnel_valide($email)) {
+            $erreurs[] = 'Adresse email invalide : utilisez votre adresse ' . domaines_email_autorises() . '.';
         }
 
         if ($apogee !== '' && !preg_match('/^[0-9]{8}$/', $apogee)) {

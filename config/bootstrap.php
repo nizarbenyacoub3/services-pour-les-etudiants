@@ -167,6 +167,32 @@ function oublier_old(): void
 }
 
 /**
+ * Verifie que l'adresse email appartient a un domaine autorise (EF-02, RG-04).
+ *
+ * Les domaines sont configurables via MAIL_ALLOWED_DOMAINS (par defaut :
+ * etu.uae.ac.ma uniquement).
+ */
+function email_institutionnel_valide(string $email): bool
+{
+    $domaines = (array) config('mail.allowed_domains', ['etu.uae.ac.ma']);
+    $motif = '/^[a-z0-9._%+\-]+@('
+        . implode('|', array_map(static fn (string $d): string => preg_quote($d, '/'), $domaines))
+        . ')$/';
+
+    return (bool) preg_match($motif, strtolower(trim($email)));
+}
+
+/**
+ * Domaines acceptes, formates pour un message d'erreur : "@etu.uae.ac.ma".
+ */
+function domaines_email_autorises(): string
+{
+    $domaines = (array) config('mail.allowed_domains', ['etu.uae.ac.ma']);
+
+    return implode(', ', array_map(static fn (string $d): string => '@' . $d, $domaines));
+}
+
+/**
  * Affiche une vue entouree du layout commun (header + footer).
  */
 function view(string $template, array $donnees = []): void

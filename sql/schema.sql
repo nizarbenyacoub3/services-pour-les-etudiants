@@ -58,7 +58,7 @@ CREATE TABLE note (
     id                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
     etudiant_id         INT UNSIGNED NOT NULL,
     annee_universitaire VARCHAR(9)   NOT NULL,
-    semestre            ENUM('S1', 'S2', 'S3', 'S4', 'S5', 'S6') NOT NULL,
+    semestre            ENUM('S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10') NOT NULL,
     module              VARCHAR(150) NOT NULL,
     note                DECIMAL(4,2) NOT NULL,
     bareme              DECIMAL(4,2) NOT NULL DEFAULT 20.00,
